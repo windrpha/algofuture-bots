@@ -130,8 +130,9 @@ the source service:
   `.env` locally). The app never generates or alters the schema
   (`quarkus.hibernate-orm.database.generation=none`); tables of its own are created by the scripts in
   `db/migrations`. Writes: journal rows in `strategy` / `strategy_trade`, and live signals in `live_trade`.
-- HTTP is internal only (`quarkus.http.host=127.0.0.1`, port 8080): the REST endpoints (backtests, journal,
-  alert status) are not reachable from outside the container/host.
+- HTTP listens on all interfaces (`quarkus.http.host=0.0.0.0`, port 8080; `127.0.0.1` in `quarkusDev`) so the
+  internet-facing ALB `dev-algofuture-alb` reaches the service through its `/bots/*` rule. Only health and
+  `POST /bots/premarket-report` are on, and the report has no authentication yet.
 - The signal bot (live Telegram alerts for 4.3) and the daily 4.3 backtest journal are off by default: they run only
   with `SIGNAL_BOT_ENABLED=true` and `BACKTEST_CRON=<cron>`. The switch is the property `signal-bot.enabled`, not
   `alerts.enabled`: the ECS task definition still sets `ALERTS_ENABLED=true`, and Quarkus maps that variable straight

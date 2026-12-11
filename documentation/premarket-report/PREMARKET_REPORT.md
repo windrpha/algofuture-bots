@@ -121,7 +121,7 @@ PREMARKET_BUILD_IF_MISSING=true ./gradlew quarkusDev
 ## API
 
 This is the only application endpoint left on in the packaged service (the others are switched off at build time, see
-ARCHITECTURE.md). The service listens on 127.0.0.1, so in ECS it is reachable only from inside the container.
+ARCHITECTURE.md). In ECS it is reachable through the ALB (`/bots/*` rule) without authentication.
 
 One endpoint. `POST /bots/premarket-report` returns the report for NQ and ES as a PDF (`application/pdf`, shown
 inline, file name `premarket-report-2025-10-24.pdf`). The body is read as JSON whatever `Content-Type` is sent:
@@ -179,5 +179,4 @@ Errors come back as JSON `{"error": "..."}`:
 
 - **News calendar.** CPI, NFP and FOMC up to December 2026; it needs the 2027 releases (and possibly more types).
 - **Sectors.** Left out until there is a data source.
-- **Access from outside the container.** The bots app listens on 127.0.0.1 only; calling the report from outside
-  ECS needs HTTP opened with authentication.
+- **Authentication.** The report is public through the ALB; it needs authentication (e.g. a token header).

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Container health check for images without curl (the native micro image has bash only).
-# Exit 0 only when GET <path> on the loopback-bound HTTP server answers 200. Default path: liveness.
+# Exit 0 only when GET <path> on the local HTTP server answers 200. Default path: liveness.
 # ECS task definition: "healthCheck": {"command": ["CMD", "/work/healthcheck.sh"], ...}
 path="${1:-/bots/q/health/live}"
 exec 3<>"/dev/tcp/127.0.0.1/${QUARKUS_HTTP_PORT:-8080}" || exit 1
