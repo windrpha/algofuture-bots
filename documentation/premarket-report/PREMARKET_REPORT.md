@@ -120,6 +120,9 @@ PREMARKET_BUILD_IF_MISSING=true ALERTS_ENABLED=false ALERTS_CRON=off BACKTEST_CR
 
 ## API
 
+This is the only application endpoint left on in the packaged service (the others are switched off at build time, see
+ARCHITECTURE.md). The service listens on 127.0.0.1, so in ECS it is reachable only from inside the container.
+
 One endpoint. `POST /bots/premarket-report` returns the report for NQ and ES as a PDF (`application/pdf`, shown
 inline, file name `premarket-report-2025-10-24.pdf`). The body is read as JSON whatever `Content-Type` is sent:
 

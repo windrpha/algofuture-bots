@@ -1,5 +1,6 @@
 package com.algofuture.strategychat.infrastructure.rest;
 
+import io.quarkus.resteasy.reactive.server.EndpointDisabled;
 import com.algofuture.shared.infrastructure.rest.CorsHelper;
 import com.algofuture.strategychat.application.service.StrategyChatService;
 import com.algofuture.strategychat.domain.model.ChatReply;
@@ -28,6 +29,7 @@ import java.util.Optional;
  * POST /bots/strategy-chat/{id}/freeze      → freezes the rules (409 while something is missing)
  * </pre>
  */
+@EndpointDisabled(name = "bots.api.enabled", stringValue = "false", disableIfMissing = true)
 @Path("/strategy-chat")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

@@ -132,6 +132,11 @@ the source service:
   `db/migrations`. Writes: journal rows in `strategy` / `strategy_trade`, and live signals in `live_trade`.
 - HTTP is internal only (`quarkus.http.host=127.0.0.1`, port 8080): the REST endpoints (backtests, journal,
   alert status) are not reachable from outside the container/host.
+- The application endpoints are switched off at build time (`@EndpointDisabled` on every resource except
+  `PremarketReportResource`, property `bots.api.enabled=false`; `%dev.bots.api.enabled=true` keeps them in
+  `quarkusDev`): the deployed service exposes only `POST /bots/premarket-report` and the health endpoints below, and
+  answers 404 on every other `/bots/...` route. To bring one back, build with
+  `-Dbots.api.enabled=true` (it is a build-time property, so a runtime environment variable does not enable it).
 - Application routes live under `quarkus.http.root-path=/bots` (same convention as the data service's
   `/data-service`); `non-application-root-path=/q` is absolute, so health stays at the standard `/q/health`.
 - Health (SmallRye Health), also internal: `/q/health/live` (the alert loop ran in the last minutes of the
