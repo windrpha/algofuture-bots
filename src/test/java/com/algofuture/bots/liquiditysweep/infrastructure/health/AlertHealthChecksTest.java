@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class AlertHealthChecksTest {
 
     private static LiveAlertService service(boolean enabled) {
-        return new LiveAlertService(null, null, null, null, null, null, enabled, List.of("NQ.FUT"));
+        return new LiveAlertService(null, null, null, null, null, null, enabled, true, List.of("NQ.FUT"));
     }
 
     private static AlertPort telegram(boolean configured) {

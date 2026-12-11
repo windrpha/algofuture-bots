@@ -51,6 +51,8 @@ class LiveAlertServiceTest {
     private double lastPrice = 21620;                                // = the signal's entry unless a test moves it
     private List<FundedAccount> accounts = List.of(NYS);
     private boolean accountsBroken = false;
+    /** Off here so the message checks read the trading text; {@link #paperOnly_flagsEveryMessage} covers the flag. */
+    private boolean paperOnly = false;
     private final InMemoryLiveTrades store = new InMemoryLiveTrades();
     private LiveAlertService service;
 
@@ -144,7 +146,7 @@ class LiveAlertServiceTest {
             if (accountsBroken) throw new IllegalStateException("db down");
             return accounts;
         };
-        return new LiveAlertService(backtest, barData, alerts, accountsPort, store, null, true, List.of("NQ.FUT", "ES.FUT"));
+        return new LiveAlertService(backtest, barData, alerts, accountsPort, store, null, true, paperOnly, List.of("NQ.FUT", "ES.FUT"));
     }
 
     @BeforeEach
@@ -183,6 +185,20 @@ class LiveAlertServiceTest {
         // later runs say how the day ended, from live_trade
         assertEquals("today's trade done: NQ short, nys-25k closed by TARGET at 21440.0 at 10:05 CT (pnl +$360)",
                 service.tick(Instant.parse("2026-11-11T16:20:20Z")));
+    }
+
+    @Test
+    void paperOnly_flagsEveryMessage_andStillRecords() {
+        paperOnly = true;
+        service = newService();
+        trade = trade(21680, ExitType.OPEN, null);
+        service.tick(Instant.parse("2026-11-11T15:06:20Z"));
+        trade = trade(21680, ExitType.TARGET, 3.0);
+        service.tick(Instant.parse("2026-11-11T16:10:20Z"));
+        assertEquals(2, sent.size());
+        assertTrue(sent.get(0).startsWith(LiveAlertService.PAPER_ONLY + "SELL NQ"), sent.get(0));
+        assertTrue(sent.get(1).startsWith(LiveAlertService.PAPER_ONLY + "✅ TAKE PROFIT HIT"), sent.get(1));
+        assertEquals(LiveTradeRecord.CLOSED, store.rows.get(0).status());
     }
 
     @Test

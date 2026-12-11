@@ -39,3 +39,9 @@ nb-configuration.xml
 /.quarkus/cli/plugins/
 # TLS Certificates
 .certs/
+
+# Raw answers from chat-evals/run.py
+chat-evals/results/
+
+# Python
+__pycache__/
