@@ -142,10 +142,12 @@ the source service:
   answers 404 on every other `/bots/...` route. To bring one back, build with
   `-Dbots.api.enabled=true` (it is a build-time property, so a runtime environment variable does not enable it).
 - Application routes live under `quarkus.http.root-path=/bots` (same convention as the data service's
-  `/data-service`); `non-application-root-path=/q` is absolute, so health stays at the standard `/q/health`.
-- Health (SmallRye Health), also internal: `/q/health/live` (the alert loop ran in the last minutes of the
-  session; the ECS container health check runs `curl -fs http://127.0.0.1:8080/q/health/live` inside the
-  container) and `/q/health/ready` (database, Telegram configured, market data fresh in session).
+  `/data-service`); `non-application-root-path=q` is relative, so health lives under `/bots` too
+  (`/bots/q/health`) and everything the service answers sits under the ALB's `/bots/*` rule.
+- Health (SmallRye Health): `/bots/q/health/live` (the alert loop ran in the last minutes of the session; the ECS
+  container health check runs `curl -f http://localhost:8080/bots/q/health/live` inside the container, and the ALB
+  target group `tg-bots-service` checks the same path) and `/bots/q/health/ready` (database, Telegram configured,
+  market data fresh in session).
 - `MarketDataRepository` implements the **5 real queries** (native SQL over `trade_1m_live`):
   1m bars with footprint, unswept levels, pre-NY and previous-day high/low, and HTF buckets.
   The `Trade1mLive` entity exists only to boot the persistence unit.

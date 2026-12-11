@@ -62,7 +62,7 @@ jobs:
             -Dquarkus.native.native-image-xmx=4g
 
       # Dockerfile.native (ubi-minimal), like the data service: it ships curl, so the ECS health check
-      # "curl -f http://localhost:8080/q/health/live || exit 1" works as is
+      # "curl -f http://localhost:8080/bots/q/health/live || exit 1" (the task definition must use this path)
       - name: Build, tag, and push image to Amazon ECR
         id: build-image
         env:

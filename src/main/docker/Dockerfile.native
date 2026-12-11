@@ -27,8 +27,8 @@ COPY --chown=1001:root --chmod=0755 src/main/docker/healthcheck.sh /work/healthc
 USER 1001
 
 # ubi-minimal ships curl, so the ECS health check can be the same as the data service's:
-#   curl -f http://localhost:8080/q/health/live || exit 1
+#   curl -f http://localhost:8080/bots/q/health/live || exit 1
 # HTTP listens on 127.0.0.1 only; curl falls back from ::1 to 127.0.0.1 for "localhost". /work/healthcheck.sh is
 # the curl-free alternative (also in the micro image).
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD curl -fs http://127.0.0.1:8080/q/health/live || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD curl -fs http://127.0.0.1:8080/bots/q/health/live || exit 1
 ENTRYPOINT ["./application"]
