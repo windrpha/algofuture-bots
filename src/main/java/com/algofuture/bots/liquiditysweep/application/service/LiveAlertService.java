@@ -115,8 +115,8 @@ public class LiveAlertService {
     /** States at startup whether the loop is on and when it runs: a disabled loop never logs anything else. */
     void onStart(@Observes StartupEvent event) {
         var config = ConfigProvider.getConfig();
-        String schedule = "cron '%s' (%s)".formatted(config.getValue("alerts.cron", String.class),
-                config.getValue("alerts.cron-zone", String.class));
+        String schedule = "cron '%s' (%s)".formatted(config.getOptionalValue("alerts.cron", String.class).orElse("off"),
+                config.getOptionalValue("alerts.cron-zone", String.class).orElse("America/Chicago"));
         if (enabled) {
             LOG.infof("Live alerts enabled: %s, symbols %s, telegram configured=%s, paper only=%s", schedule, symbols,
                     alerts.configured(), paperOnly);
@@ -126,7 +126,7 @@ public class LiveAlertService {
     }
 
     /** When it runs comes from application.properties ({@code alerts.cron}, {@code alerts.cron-zone}), read at startup. */
-    @Scheduled(identity = JOB, cron = "{alerts.cron}", timeZone = "{alerts.cron-zone}",
+    @Scheduled(identity = JOB, cron = "${alerts.cron:off}", timeZone = "${alerts.cron-zone:America/Chicago}",
             concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     void everyMinute() {
         if (!enabled) return;

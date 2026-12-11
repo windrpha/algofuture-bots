@@ -42,7 +42,7 @@ public class DailyBacktestJournalJob {
     }
 
     /** When it runs comes from application.properties ({@code backtest.journal.cron}, {@code .cron-zone}). */
-    @Scheduled(identity = "daily-backtest-journal", cron = "{backtest.journal.cron}", timeZone = "{backtest.journal.cron-zone}",
+    @Scheduled(identity = "daily-backtest-journal", cron = "${backtest.journal.cron:off}", timeZone = "${backtest.journal.cron-zone:America/Chicago}",
             concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     void afterTheClose() {
         try {

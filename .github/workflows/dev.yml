@@ -12,7 +12,7 @@ on:
 env:
   ECR_REPOSITORY: dev-v1-algofuture-bots
   ECS_CLUSTER: dev-v1-algofuture-cluster
-  ECS_SERVICE: dev-v1-algofuture-bots
+  ECS_SERVICE: dev-v1-algofuture-bots-service
 
 # a newer push to main supersedes an older one still building, so ECR's latest always ends on the newest commit
 concurrency:

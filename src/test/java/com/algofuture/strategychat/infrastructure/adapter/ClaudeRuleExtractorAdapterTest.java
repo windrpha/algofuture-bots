@@ -9,6 +9,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
+import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,9 +20,11 @@ class ClaudeRuleExtractorAdapterTest {
 
     @Test
     void withoutAKeyTheChatIsOff_andNothingIsCalled() {
-        ClaudeRuleExtractorAdapter adapter = new ClaudeRuleExtractorAdapter("", "claude-haiku-5-5", new ObjectMapper());
-        assertFalse(adapter.available());
-        assertTrue(adapter.extract(Rules.empty(), "CRT de 4 horas en NQ", Language.ES).isEmpty());
+        for (Optional<String> key : List.of(Optional.<String>empty(), Optional.of(""), Optional.of("  "))) {
+            ClaudeRuleExtractorAdapter adapter = new ClaudeRuleExtractorAdapter(key, "claude-haiku-5-5", new ObjectMapper());
+            assertFalse(adapter.available());
+            assertTrue(adapter.extract(Rules.empty(), "CRT de 4 horas en NQ", Language.ES).isEmpty());
+        }
     }
 
     @Test
@@ -32,7 +37,7 @@ class ClaudeRuleExtractorAdapterTest {
     @Test
     @EnabledIfEnvironmentVariable(named = "ANTHROPIC_API_KEY", matches = ".+")
     void realCall_readsTheEightAmSweep() {
-        ClaudeRuleExtractorAdapter adapter = new ClaudeRuleExtractorAdapter(System.getenv("ANTHROPIC_API_KEY"),
+        ClaudeRuleExtractorAdapter adapter = new ClaudeRuleExtractorAdapter(Optional.of(System.getenv("ANTHROPIC_API_KEY")),
                 "claude-haiku-5-5", new ObjectMapper());
         Extraction e = adapter.extract(Rules.empty(), "La vela de 3H de 5 a 8 marca el rango. A partir de las 8, si barre "
                 + "un lado y la de 1H cierra adentro, entro en contra. RR 1:2.", Language.ES).orElseThrow();
