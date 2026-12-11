@@ -49,10 +49,13 @@ public class ClaudeRuleExtractorAdapter implements RuleExtractorPort {
     private final String model;
     private final ObjectMapper json;
 
-    public ClaudeRuleExtractorAdapter(@ConfigProperty(name = "strategychat.anthropic.api-key", defaultValue = "") String apiKey,
+    /** @param apiKey empty when ANTHROPIC_API_KEY is not set: an empty value counts as missing, hence Optional */
+    public ClaudeRuleExtractorAdapter(@ConfigProperty(name = "strategychat.anthropic.api-key") Optional<String> apiKey,
                                       @ConfigProperty(name = "strategychat.model", defaultValue = "claude-haiku-5-5") String model,
                                       ObjectMapper json) {
-        this.client = apiKey.isBlank() ? null : AnthropicOkHttpClient.builder().apiKey(apiKey).build();
+        this.client = apiKey.filter(k -> !k.isBlank())
+                .map(k -> AnthropicOkHttpClient.builder().apiKey(k).build())
+                .orElse(null);
         this.model = model;
         this.json = json;
     }
