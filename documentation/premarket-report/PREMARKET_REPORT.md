@@ -135,7 +135,7 @@ curl -s -X POST http://127.0.0.1:8080/bots/premarket-report \
 
 ## The PDF
 
-One page, no paragraphs. For NQ and then the S&P 500:
+Three pages, no paragraphs: page 1 the news line and NQ, page 2 the S&P 500, each with a tall chart; page 3 the legend and the track record. For each instrument:
 
 - **Header line:** last price before 09:30 and change versus yesterday's close; on the right, how big the day is
   expected to be: "BIG day: 583 pts expected (bigger than 86% of the last 250 days)" (BIG from the 70th percentile,
@@ -144,8 +144,9 @@ One page, no paragraphs. For NQ and then the S&P 500:
   the requested day up to 09:29 (last candle outlined), built from the 1-minute bars in Supabase in the requested
   day's contract prices. On it, the zones likely to be hit today: the two likeliest above and the two likeliest below
   the price, within 1.2 average New York ranges (one per price; the Asia, London and premarket levels are shown only
-  through their union, the pre-New York high and low; yesterday's close is never a zone). The likelier the zone, the
-  thicker and more orange its band; from 60% its label is bold orange. Labels read `63%  26768.25  Previous week low
+  through their union, the pre-New York high and low; yesterday's close is never a zone). Drawn in the style of a trading platform on white: sessions in alternate grey and white stripes, the price axis on
+  the right with a colored tag per zone and a dark tag for the last price. The likelier the zone, the
+  thicker and more orange its line; from 60% its label is bold orange. Labels sit over the chart, on the left just above their band, on a white box with a mark in the zone's color (pushed apart when close, with a thin line back to the price). Labels read `63%  26768.25  Previous week low
   ~09:32`: chance that New York reaches it (session-size model) and usual time of the first touch (similar days).
   A light blue box over today marks the 80% range: the distance up and down from the 09:29 price that held the whole
   New York session (high and low) on 80% of the earlier days, scaled to today's expected size. (It replaced a median

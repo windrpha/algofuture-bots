@@ -15,14 +15,16 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Renders a {@link PremarketReport} as one page: for NQ and then the S&P 500, a line with the last price and how big
- * the day is expected to be, a chart of 3-hour candles where the zones likely to be hit today are drawn by how likely
- * they are, and a line with the 80% range and when the day's high or low is usually made. News at the bottom.
+ * Renders a {@link PremarketReport}: NQ on page 1 (with the news) and the S&P 500 on page 2, each a line with the last
+ * price and how big the day is expected to be, a tall chart of 3-hour candles where the zones likely to be hit today
+ * are drawn by how likely they are (labels over their bands), and a line with the 80% range and when the day's high or
+ * low is usually made. Page 3: how to read the zones and how reliable the % has been.
  */
 public final class PdfReportRenderer {
     /** English day names, without locale data (the native image keeps only what it needs). */
     static final String[] DAYS = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
-    static final float CHART_HEIGHT = 186;
+    /** Room kept under the chart for the line with the 80% range. */
+    static final float UNDER_CHART = 26;
 
     private PdfReportRenderer() {
     }
@@ -40,10 +42,15 @@ public final class PdfReportRenderer {
         pdf.text(PdfLayout.LEFT, pdf.y() - 17, "NQ and S&P 500 - " + DAYS[r.date().getDayOfWeek().ordinal()] + " " + r.date(),
                 pdf.bold, 17, PdfLayout.TEXT);
         pdf.space(26);
-        for (Report x : r.instruments()) {
-            instrument(pdf, x);
-        }
         news(pdf, r);
+        for (int i = 0; i < r.instruments().size(); i++) {
+            if (i > 0) {
+                pdf.newPage();
+            }
+            instrument(pdf, r.instruments().get(i));
+        }
+        pdf.newPage();
+        legend(pdf);
         trackRecord(pdf, r);
         return pdf.finish(title + " - NQ and S&P 500 - statistical context, not a trading signal or investment advice",
                 r.toString());
@@ -61,8 +68,9 @@ public final class PdfReportRenderer {
                     range.percentile() >= 0.7 ? PdfLayout.DOWN : PdfLayout.TEXT);
         }
         pdf.space(16);
-        PdfCharts.contextCandles(pdf, x, likelyZones(x), PdfLayout.LEFT, pdf.y(), PdfLayout.WIDTH, CHART_HEIGHT);
-        pdf.space(CHART_HEIGHT + 2);
+        float height = pdf.y() - PdfLayout.BOTTOM - UNDER_CHART;    // the chart takes the rest of the page
+        PdfCharts.contextCandles(pdf, x, likelyZones(x), PdfLayout.LEFT, pdf.y(), PdfLayout.WIDTH, height);
+        pdf.space(height + 2);
         List<String> facts = new ArrayList<>();
         if (range != null) {
             facts.add("80% range today " + price(range.rangeLow()) + " - " + price(range.rangeHigh()));
@@ -82,8 +90,7 @@ public final class PdfReportRenderer {
                 .map(e -> e.type() + " " + DAYS[e.date().getDayOfWeek().ordinal()].substring(0, 3) + time(e)).toList();
         String line = "News today: " + today + (later.isEmpty() ? "" : "     Later this week: " + String.join(", ", later));
         pdf.text(PdfLayout.LEFT, pdf.y() - 9, line, pdf.bold, 8.5f, PdfLayout.TEXT);
-        pdf.space(16);
-        legend(pdf);
+        pdf.space(18);
     }
 
     /** How to read the page: the parts of a zone label, the level names and the marks on the chart. */
@@ -126,9 +133,9 @@ public final class PdfReportRenderer {
         }
         pdf.space(3);
         String[][] marks = {
-                {"Orange band", "a zone; the thicker and more orange, the likelier it is reached today (bold orange label: 60% or more)"},
+                {"Orange line", "a zone, with its price tag on the right axis; the thicker and more orange, the likelier it is reached today (60% or more: bold)"},
                 {"Blue box", "80% range: on 80% of past days of this expected size, the whole New York session (high and low) stayed inside"},
-                {"Dotted line", "last price before 09:30; vertical dotted lines: start of each session (18:00); outlined candle: today so far"},
+                {"Dotted line", "last price before 09:30 (dark tag); stripes: one session each (18:00 to 18:00); time axis: hour (NY) every 6 hours, then the session date"},
                 {"BIG / NORMAL / SMALL day", "today's expected New York range against the last 250 days (BIG: top 30%, SMALL: bottom 30%)"}};
         for (String[] m : marks) {
             pdf.text(left, pdf.y() - size, m[0], pdf.bold, size, PdfLayout.TEXT);

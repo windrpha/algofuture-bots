@@ -33,17 +33,20 @@ class PdfReportRendererTest {
     static final LocalDate DATE = LocalDate.of(2025, 10, 24);
 
     @Test
-    void rendersOnePageWithBothInstruments() throws Exception {
+    void rendersNqThenEsThenTheLegend() throws Exception {
         byte[] pdf = PdfReportRenderer.render(report());
 
         assertEquals("%PDF-", new String(pdf, 0, 5, StandardCharsets.US_ASCII));
         try (PDDocument doc = Loader.loadPDF(pdf)) {
-            assertEquals(1, doc.getNumberOfPages());
+            assertEquals(3, doc.getNumberOfPages());
+            assertTrue(textOf(doc, 1).contains("NQ   25466.75"));
+            assertTrue(textOf(doc, 2).contains("S&P 500 (ES)"));
+            assertTrue(textOf(doc, 3).contains("HOW TO READ A ZONE"));
             String text = new PDFTextStripper().getText(doc);
             for (String expected : List.of("NQ and S&P 500 - Friday 2025-10-24", "NQ   25466.75  (+0.85%)",
                     "S&P 500 (ES)", "NORMAL day: 610 pts expected (bigger than 55% of the last 250 days)",
                     "78%  25523.25  Pre-New York high  ~09:36", "80% range today", "High or low usually made 09:30-10:00",
-                    "News today: CPI 08:30", "HOW RELIABLE THE % HAS BEEN", "said 70%, reached 72%", "Page 1 of 1")) {
+                    "News today: CPI 08:30", "HOW RELIABLE THE % HAS BEEN", "said 70%, reached 72%", "Page 3 of 3")) {
                 assertTrue(text.contains(expected), "missing: " + expected);
             }
             assertEquals("Premarket report 2025-10-24", doc.getDocumentInformation().getTitle());
@@ -68,6 +71,13 @@ class PdfReportRendererTest {
         assertEquals("BIG", PdfReportRenderer.dayWord(0.82));
         assertEquals("NORMAL", PdfReportRenderer.dayWord(0.55));
         assertEquals("SMALL", PdfReportRenderer.dayWord(0.2));
+    }
+
+    private static String textOf(PDDocument doc, int page) throws java.io.IOException {
+        PDFTextStripper stripper = new PDFTextStripper();
+        stripper.setStartPage(page);
+        stripper.setEndPage(page);
+        return stripper.getText(doc);
     }
 
     static PremarketReport report() {

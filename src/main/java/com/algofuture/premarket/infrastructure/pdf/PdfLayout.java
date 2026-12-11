@@ -21,18 +21,22 @@ final class PdfLayout {
     static final float BOTTOM = MARGIN + 18;
 
     static final Rgb TEXT = Rgb.hex(0x1a2130);
+    static final Rgb WHITE = Rgb.hex(0xffffff);
     static final Rgb MUTED = Rgb.hex(0x5f6a7c);
     static final Rgb LINE = Rgb.hex(0xd8dde5);
     static final Rgb ACCENT = Rgb.hex(0x2457c5);
-    static final Rgb UP = Rgb.hex(0x1f7a3a);
-    static final Rgb DOWN = Rgb.hex(0xb3261e);
+    static final Rgb UP = Rgb.hex(0x089981);
+    static final Rgb DOWN = Rgb.hex(0xe5323f);
+    /** Shading of every other session on the candle chart, and its grid. */
+    static final Rgb SESSION = Rgb.hex(0xf3f5f8);
+    static final Rgb GRID = Rgb.hex(0xe9ecf1);
     static final Rgb HIGHLIGHT = Rgb.hex(0xeef3fd);
     static final Rgb BAND = Rgb.hex(0xd6e1f6);
     static final Rgb TRACK = Rgb.hex(0xeef0f4);
     /** Liquidity zones: a stronger orange for a likelier touch (70% and more, 40-70%, under 40%). */
-    static final Rgb ZONE_HIGH = Rgb.hex(0xf2a65a);
-    static final Rgb ZONE_MID = Rgb.hex(0xf7cb9c);
-    static final Rgb ZONE_LOW = Rgb.hex(0xfbe6d1);
+    static final Rgb ZONE_HIGH = Rgb.hex(0xee7a12);
+    static final Rgb ZONE_MID = Rgb.hex(0xf3a456);
+    static final Rgb ZONE_LOW = Rgb.hex(0xf7cfa6);
     /** Label color of a zone likely to be hit (60% or more). */
     static final Rgb ZONE_TEXT = Rgb.hex(0xb4530a);
 
