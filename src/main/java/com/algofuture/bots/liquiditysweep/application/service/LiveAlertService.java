@@ -95,7 +95,7 @@ public class LiveAlertService {
 
     public LiveAlertService(RunDailyBacktestUseCase backtest, LiquiditySweepBarDataPort barData, AlertPort alerts,
                             AccountsPort accounts, LiveTradePort trades, Scheduler scheduler,
-                            @ConfigProperty(name = "alerts.enabled", defaultValue = "false") boolean enabled,
+                            @ConfigProperty(name = "signal-bot.enabled", defaultValue = "false") boolean enabled,
                             @ConfigProperty(name = "alerts.paper-only", defaultValue = "true") boolean paperOnly,
                             @ConfigProperty(name = "alerts.symbols", defaultValue = "NQ.FUT,ES.FUT") List<String> symbols) {
         this.backtest = backtest;
@@ -121,7 +121,7 @@ public class LiveAlertService {
             LOG.infof("Live alerts enabled: %s, symbols %s, telegram configured=%s, paper only=%s", schedule, symbols,
                     alerts.configured(), paperOnly);
         } else {
-            LOG.warnf("Live alerts DISABLED (set ALERTS_ENABLED=true to turn them on): %s", schedule);
+            LOG.warnf("Live alerts DISABLED (set SIGNAL_BOT_ENABLED=true to turn them on): %s", schedule);
         }
     }
 

@@ -132,6 +132,10 @@ the source service:
   `db/migrations`. Writes: journal rows in `strategy` / `strategy_trade`, and live signals in `live_trade`.
 - HTTP is internal only (`quarkus.http.host=127.0.0.1`, port 8080): the REST endpoints (backtests, journal,
   alert status) are not reachable from outside the container/host.
+- The signal bot (live Telegram alerts for 4.3) and the daily 4.3 backtest journal are off by default: they run only
+  with `SIGNAL_BOT_ENABLED=true` and `BACKTEST_CRON=<cron>`. The switch is the property `signal-bot.enabled`, not
+  `alerts.enabled`: the ECS task definition still sets `ALERTS_ENABLED=true`, and Quarkus maps that variable straight
+  onto a property named `alerts.enabled`, so the old name would have kept the bot on. The alert loop's liveness check stays UP while the bot is off.
 - The application endpoints are switched off at build time (`@EndpointDisabled` on every resource except
   `PremarketReportResource`, property `bots.api.enabled=false`; `%dev.bots.api.enabled=true` keeps them in
   `quarkusDev`): the deployed service exposes only `POST /bots/premarket-report` and the health endpoints below, and

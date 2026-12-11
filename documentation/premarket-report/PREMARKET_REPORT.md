@@ -108,14 +108,14 @@ scope only).
 ## Run locally
 
 The app is the bots app, so it needs the `.env` with the database settings, as always. To try the report without
-the live alerts and the daily journal touching Telegram or the database:
+the live alerts and the daily journal touching Telegram or the database (both are off by default now):
 
 ```bash
 ./gradlew test --tests 'com.algofuture.premarket.*'
-ALERTS_ENABLED=false ALERTS_CRON=off BACKTEST_CRON=off ./gradlew quarkusDev
+./gradlew quarkusDev
 
 # only when premarket_day has no rows of the current version (first time, or after a VERSION bump):
-PREMARKET_BUILD_IF_MISSING=true ALERTS_ENABLED=false ALERTS_CRON=off BACKTEST_CRON=off ./gradlew quarkusDev
+PREMARKET_BUILD_IF_MISSING=true ./gradlew quarkusDev
 ```
 
 ## API
