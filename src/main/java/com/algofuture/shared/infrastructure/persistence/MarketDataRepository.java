@@ -1,6 +1,7 @@
 package com.algofuture.shared.infrastructure.persistence;
 
 import com.algofuture.shared.marketdata.domain.model.FootprintLevel;
+import com.algofuture.shared.marketdata.domain.model.MinuteBar;
 import com.algofuture.shared.marketdata.domain.model.SessionHighLow;
 import com.algofuture.shared.marketdata.domain.model.SizeCount;
 import com.algofuture.shared.marketdata.domain.model.TimeframeBucket;
@@ -29,6 +30,8 @@ import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * Market-data repository SHARED by every bot. The single gateway to the database:
@@ -441,6 +444,63 @@ public class MarketDataRepository {
         OffsetDateTime sessionTo = toOffsetDateTime(row[6]);
 
         return new SessionHighLow(symbol, sessionHigh, sessionLow, highAt, lowAt, sessionFrom, sessionTo);
+    }
+
+    // ------------------------------------------------------------------
+    // Bulk 1-minute bars (premarket report): streamed, never held as a result list
+    // ------------------------------------------------------------------
+
+    /**
+     * Streams trade_1m_history bars of a symbol in time order, from {@code from} (inclusive) to {@code to}
+     * (exclusive), with their roll adjustment. The whole history is ~5 million rows per symbol: rows are fetched in
+     * blocks and handed to {@code sink} one by one.
+     */
+    @Transactional
+    @TransactionConfiguration(timeout = 1800)
+    public void streamHistoryBars(String symbol, OffsetDateTime from, OffsetDateTime to, Consumer<MinuteBar> sink) {
+        streamBars("""
+                SELECT ts_event, open, high, low, close, adjustment
+                FROM trade_1m_history
+                WHERE symbol = :symbol AND ts_event >= :from AND ts_event < :to
+                ORDER BY ts_event
+                """, symbol, from, to, sink);
+    }
+
+    /** Streams trade_1m_live bars (not roll-adjusted: adjustment 0) like {@link #streamHistoryBars}. */
+    @Transactional
+    @TransactionConfiguration(timeout = 1800)
+    public void streamLiveBars(String symbol, OffsetDateTime from, OffsetDateTime to, Consumer<MinuteBar> sink) {
+        streamBars("""
+                SELECT ts_event, open, high, low, close, 0.0
+                FROM trade_1m_live
+                WHERE symbol = :symbol AND ts_event >= :from AND ts_event < :to
+                ORDER BY ts_event
+                """, symbol, from, to, sink);
+    }
+
+    /** The last bar time in trade_1m_history for a symbol; live bars take over after it. */
+    @Transactional
+    public Optional<OffsetDateTime> findLastHistoryBar(String symbol) {
+        Object raw = entityManager.createNativeQuery("SELECT max(ts_event) FROM trade_1m_history WHERE symbol = :symbol")
+                .setParameter("symbol", symbol)
+                .getSingleResult();
+        return raw == null ? Optional.empty() : Optional.of(toOffsetDateTime(raw));
+    }
+
+    @SuppressWarnings("unchecked")
+    private void streamBars(String sql, String symbol, OffsetDateTime from, OffsetDateTime to, Consumer<MinuteBar> sink) {
+        // a full-history read outruns the role's 2-minute statement timeout
+        entityManager.createNativeQuery("SET LOCAL statement_timeout = 0").executeUpdate();
+        try (Stream<Object[]> rows = entityManager.createNativeQuery(sql)
+                .setParameter("symbol", symbol)
+                .setParameter("from", from)
+                .setParameter("to", to)
+                .setHint("org.hibernate.fetchSize", 20_000)
+                .getResultStream()) {
+            rows.forEach(r -> sink.accept(new MinuteBar(toOffsetDateTime(r[0]).toEpochSecond() / 60,
+                    ((Number) r[1]).doubleValue(), ((Number) r[2]).doubleValue(), ((Number) r[3]).doubleValue(),
+                    ((Number) r[4]).doubleValue(), ((Number) r[5]).doubleValue())));
+        }
     }
 
     // ------------------------------------------------------------------

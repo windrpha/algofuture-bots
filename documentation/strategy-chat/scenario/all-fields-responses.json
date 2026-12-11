@@ -1,0 +1,1397 @@
+[
+  {
+    "step": 1,
+    "method": "POST",
+    "path": "/bots/strategy-chat",
+    "body": {
+      "language": "es"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "ASKING",
+      "message": "Cuéntame tu estrategia como se la explicarías a otro trader: qué velas usas, qué buscas, cómo entras y cómo sales.",
+      "questions": [],
+      "rules": {},
+      "assumptions": [],
+      "missing": [],
+      "summary": [],
+      "hash": null
+    }
+  },
+  {
+    "step": 2,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/messages",
+    "body": {
+      "text": "Opero NQ en velas de 5 minutos con hora de Chicago. Marco el rango de 8:30 a 8:45. Si una vela barre el máximo o el mínimo del rango y cierra adentro, entro en contra del barrido. Solo busco entradas hasta las 10:30."
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "ASKING",
+      "message": "Entendí el mercado, el nivel y la señal. Me faltan 2 datos.",
+      "questions": [
+        {
+          "field": "stop",
+          "text": "¿Dónde va el stop?",
+          "type": "CHOICE",
+          "options": [
+            {
+              "id": "WICK",
+              "label": "En la punta de la mecha"
+            },
+            {
+              "id": "RANGE",
+              "label": "Al otro lado del rango"
+            },
+            {
+              "id": "TICKS",
+              "label": "Ticks fijos"
+            },
+            {
+              "id": "POINTS",
+              "label": "Puntos fijos"
+            }
+          ]
+        },
+        {
+          "field": "target",
+          "text": "¿Dónde cobras?",
+          "type": "CHOICE",
+          "options": [
+            {
+              "id": "R1",
+              "label": "1 a 1"
+            },
+            {
+              "id": "R2",
+              "label": "1 a 2"
+            },
+            {
+              "id": "R3",
+              "label": "1 a 3"
+            },
+            {
+              "id": "OPPOSITE_EXTREME",
+              "label": "Al otro lado del rango"
+            },
+            {
+              "id": "TICKS",
+              "label": "Ticks fijos"
+            },
+            {
+              "id": "POINTS",
+              "label": "Puntos fijos"
+            }
+          ]
+        }
+      ],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "EITHER",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:45",
+        "windowTo": "10:30",
+        "entry": "SIGNAL_CLOSE",
+        "exitTime": "15:00",
+        "maxTradesPerDay": 1
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez",
+        "Un trade por día",
+        "Cuenta el barrido de cualquier lado del nivel",
+        "Entrada al cierre de la vela de señal",
+        "Salida a las 15:00 si no toca stop ni objetivo"
+      ],
+      "missing": [
+        "stop",
+        "target"
+      ],
+      "summary": [],
+      "hash": null
+    }
+  },
+  {
+    "step": 3,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/freeze",
+    "body": null,
+    "status": 409,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "ASKING",
+      "message": "Entendí el mercado, el nivel y la señal. Me faltan 2 datos.",
+      "questions": [
+        {
+          "field": "stop",
+          "text": "¿Dónde va el stop?",
+          "type": "CHOICE",
+          "options": [
+            {
+              "id": "WICK",
+              "label": "En la punta de la mecha"
+            },
+            {
+              "id": "RANGE",
+              "label": "Al otro lado del rango"
+            },
+            {
+              "id": "TICKS",
+              "label": "Ticks fijos"
+            },
+            {
+              "id": "POINTS",
+              "label": "Puntos fijos"
+            }
+          ]
+        },
+        {
+          "field": "target",
+          "text": "¿Dónde cobras?",
+          "type": "CHOICE",
+          "options": [
+            {
+              "id": "R1",
+              "label": "1 a 1"
+            },
+            {
+              "id": "R2",
+              "label": "1 a 2"
+            },
+            {
+              "id": "R3",
+              "label": "1 a 3"
+            },
+            {
+              "id": "OPPOSITE_EXTREME",
+              "label": "Al otro lado del rango"
+            },
+            {
+              "id": "TICKS",
+              "label": "Ticks fijos"
+            },
+            {
+              "id": "POINTS",
+              "label": "Puntos fijos"
+            }
+          ]
+        }
+      ],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "EITHER",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:45",
+        "windowTo": "10:30",
+        "entry": "SIGNAL_CLOSE",
+        "exitTime": "15:00",
+        "maxTradesPerDay": 1
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez",
+        "Un trade por día",
+        "Cuenta el barrido de cualquier lado del nivel",
+        "Entrada al cierre de la vela de señal",
+        "Salida a las 15:00 si no toca stop ni objetivo"
+      ],
+      "missing": [
+        "stop",
+        "target"
+      ],
+      "summary": [],
+      "hash": null
+    }
+  },
+  {
+    "step": 4,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/answers",
+    "body": {
+      "field": "stop",
+      "value": "TICKS"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "ASKING",
+      "message": "Entendí el mercado, el nivel, la señal y el stop. Me faltan 2 datos.",
+      "questions": [
+        {
+          "field": "stopValue",
+          "text": "¿De cuánto es el stop?",
+          "type": "NUMBER",
+          "options": []
+        },
+        {
+          "field": "target",
+          "text": "¿Dónde cobras?",
+          "type": "CHOICE",
+          "options": [
+            {
+              "id": "R1",
+              "label": "1 a 1"
+            },
+            {
+              "id": "R2",
+              "label": "1 a 2"
+            },
+            {
+              "id": "R3",
+              "label": "1 a 3"
+            },
+            {
+              "id": "OPPOSITE_EXTREME",
+              "label": "Al otro lado del rango"
+            },
+            {
+              "id": "TICKS",
+              "label": "Ticks fijos"
+            },
+            {
+              "id": "POINTS",
+              "label": "Puntos fijos"
+            }
+          ]
+        }
+      ],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "EITHER",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:45",
+        "windowTo": "10:30",
+        "entry": "SIGNAL_CLOSE",
+        "stop": "TICKS",
+        "exitTime": "15:00",
+        "maxTradesPerDay": 1
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez",
+        "Un trade por día",
+        "Cuenta el barrido de cualquier lado del nivel",
+        "Entrada al cierre de la vela de señal",
+        "Salida a las 15:00 si no toca stop ni objetivo"
+      ],
+      "missing": [
+        "stopValue",
+        "target"
+      ],
+      "summary": [],
+      "hash": null
+    }
+  },
+  {
+    "step": 5,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/answers",
+    "body": {
+      "field": "stopValue",
+      "value": "40"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "ASKING",
+      "message": "Entendí el mercado, el nivel, la señal y el stop. Me falta 1 dato.",
+      "questions": [
+        {
+          "field": "target",
+          "text": "¿Dónde cobras?",
+          "type": "CHOICE",
+          "options": [
+            {
+              "id": "R1",
+              "label": "1 a 1"
+            },
+            {
+              "id": "R2",
+              "label": "1 a 2"
+            },
+            {
+              "id": "R3",
+              "label": "1 a 3"
+            },
+            {
+              "id": "OPPOSITE_EXTREME",
+              "label": "Al otro lado del rango"
+            },
+            {
+              "id": "TICKS",
+              "label": "Ticks fijos"
+            },
+            {
+              "id": "POINTS",
+              "label": "Puntos fijos"
+            }
+          ]
+        }
+      ],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "EITHER",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:45",
+        "windowTo": "10:30",
+        "entry": "SIGNAL_CLOSE",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "exitTime": "15:00",
+        "maxTradesPerDay": 1
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez",
+        "Un trade por día",
+        "Cuenta el barrido de cualquier lado del nivel",
+        "Entrada al cierre de la vela de señal",
+        "Salida a las 15:00 si no toca stop ni objetivo"
+      ],
+      "missing": [
+        "target"
+      ],
+      "summary": [],
+      "hash": null
+    }
+  },
+  {
+    "step": 6,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/answers",
+    "body": {
+      "field": "target",
+      "value": "R2"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "READY",
+      "message": "Listo. Revisa tus reglas; al congelarlas ya no se pueden cambiar mirando el resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "EITHER",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:45",
+        "windowTo": "10:30",
+        "entry": "SIGNAL_CLOSE",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "FIXED_R",
+        "targetR": 2,
+        "exitTime": "15:00",
+        "maxTradesPerDay": 1
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez",
+        "Un trade por día",
+        "Cuenta el barrido de cualquier lado del nivel",
+        "Entrada al cierre de la vela de señal",
+        "Salida a las 15:00 si no toca stop ni objetivo"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 5 minutos.",
+        "Nivel: máximo y mínimo de 8:30 a 8:45, hora de Chicago.",
+        "Señal: una vela rompe un lado del nivel y cierra de vuelta adentro, de 8:45 a 10:30.",
+        "Entrada: al cierre de la vela de señal, en contra del movimiento.",
+        "Stop: 40 ticks.",
+        "Objetivo: 2 veces el riesgo.",
+        "Salida: a las 15:00 si no tocó stop ni objetivo.",
+        "Máximo 1 trade por día.",
+        "Horas de Chicago."
+      ],
+      "hash": null
+    }
+  },
+  {
+    "step": 7,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/answers",
+    "body": {
+      "field": "target",
+      "value": "TICKS"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "ASKING",
+      "message": "Entendí el mercado, el nivel, la señal, el stop y el objetivo. Me falta 1 dato.",
+      "questions": [
+        {
+          "field": "targetValue",
+          "text": "¿De cuánto es el objetivo?",
+          "type": "NUMBER",
+          "options": []
+        }
+      ],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "EITHER",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:45",
+        "windowTo": "10:30",
+        "entry": "SIGNAL_CLOSE",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetR": 2,
+        "exitTime": "15:00",
+        "maxTradesPerDay": 1
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez",
+        "Un trade por día",
+        "Cuenta el barrido de cualquier lado del nivel",
+        "Entrada al cierre de la vela de señal",
+        "Salida a las 15:00 si no toca stop ni objetivo"
+      ],
+      "missing": [
+        "targetValue"
+      ],
+      "summary": [],
+      "hash": null
+    }
+  },
+  {
+    "step": 8,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/answers",
+    "body": {
+      "field": "targetValue",
+      "value": "80"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "READY",
+      "message": "Listo. Revisa tus reglas; al congelarlas ya no se pueden cambiar mirando el resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "EITHER",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:45",
+        "windowTo": "10:30",
+        "entry": "SIGNAL_CLOSE",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetR": 2,
+        "targetValue": 80,
+        "exitTime": "15:00",
+        "maxTradesPerDay": 1
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez",
+        "Un trade por día",
+        "Cuenta el barrido de cualquier lado del nivel",
+        "Entrada al cierre de la vela de señal",
+        "Salida a las 15:00 si no toca stop ni objetivo"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 5 minutos.",
+        "Nivel: máximo y mínimo de 8:30 a 8:45, hora de Chicago.",
+        "Señal: una vela rompe un lado del nivel y cierra de vuelta adentro, de 8:45 a 10:30.",
+        "Entrada: al cierre de la vela de señal, en contra del movimiento.",
+        "Stop: 40 ticks.",
+        "Objetivo: 80 ticks.",
+        "Salida: a las 15:00 si no tocó stop ni objetivo.",
+        "Máximo 1 trade por día.",
+        "Horas de Chicago."
+      ],
+      "hash": null
+    }
+  },
+  {
+    "step": 9,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/rules",
+    "body": {
+      "entry": "NEXT_OPEN",
+      "sides": "ONE",
+      "maxTradesPerDay": "2",
+      "exitTime": "14:30",
+      "windowFrom": "08:50"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "READY",
+      "message": "Listo. Revisa tus reglas; al congelarlas ya no se pueden cambiar mirando el resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetR": 2,
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 5 minutos.",
+        "Nivel: máximo y mínimo de 8:30 a 8:45, hora de Chicago.",
+        "Señal: una vela rompe un solo lado del nivel y cierra de vuelta adentro, de 8:50 a 10:30.",
+        "Entrada: en la apertura de la vela siguiente, en contra del movimiento.",
+        "Stop: 40 ticks.",
+        "Objetivo: 80 ticks.",
+        "Salida: a las 14:30 si no tocó stop ni objetivo.",
+        "Máximo 2 trades por día.",
+        "Horas de Chicago."
+      ],
+      "hash": null
+    }
+  },
+  {
+    "step": 10,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/rules",
+    "body": {
+      "signal": "MA_CROSS"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "ASKING",
+      "message": "Entendí el mercado, el nivel, la señal, el stop y el objetivo. Me faltan 3 datos.",
+      "questions": [
+        {
+          "field": "fastMa",
+          "text": "¿De cuántas velas es la media rápida?",
+          "type": "NUMBER",
+          "options": []
+        },
+        {
+          "field": "slowMa",
+          "text": "¿De cuántas velas es la media lenta?",
+          "type": "NUMBER",
+          "options": []
+        },
+        {
+          "field": "maType",
+          "text": "¿Qué tipo de media?",
+          "type": "CHOICE",
+          "options": [
+            {
+              "id": "EMA",
+              "label": "EMA (exponencial)"
+            },
+            {
+              "id": "SMA",
+              "label": "SMA (simple)"
+            }
+          ]
+        }
+      ],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "MA_CROSS",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetR": 2,
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [
+        "fastMa",
+        "slowMa",
+        "maType"
+      ],
+      "summary": [],
+      "hash": null
+    }
+  },
+  {
+    "step": 11,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/answers",
+    "body": {
+      "field": "fastMa",
+      "value": "9"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "ASKING",
+      "message": "Entendí el mercado, el nivel, la señal, el stop y el objetivo. Me faltan 2 datos.",
+      "questions": [
+        {
+          "field": "slowMa",
+          "text": "¿De cuántas velas es la media lenta?",
+          "type": "NUMBER",
+          "options": []
+        },
+        {
+          "field": "maType",
+          "text": "¿Qué tipo de media?",
+          "type": "CHOICE",
+          "options": [
+            {
+              "id": "EMA",
+              "label": "EMA (exponencial)"
+            },
+            {
+              "id": "SMA",
+              "label": "SMA (simple)"
+            }
+          ]
+        }
+      ],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "MA_CROSS",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "fastMa": 9,
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetR": 2,
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [
+        "slowMa",
+        "maType"
+      ],
+      "summary": [],
+      "hash": null
+    }
+  },
+  {
+    "step": 12,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/answers",
+    "body": {
+      "field": "slowMa",
+      "value": "21"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "ASKING",
+      "message": "Entendí el mercado, el nivel, la señal, el stop y el objetivo. Me falta 1 dato.",
+      "questions": [
+        {
+          "field": "maType",
+          "text": "¿Qué tipo de media?",
+          "type": "CHOICE",
+          "options": [
+            {
+              "id": "EMA",
+              "label": "EMA (exponencial)"
+            },
+            {
+              "id": "SMA",
+              "label": "SMA (simple)"
+            }
+          ]
+        }
+      ],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "MA_CROSS",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "fastMa": 9,
+        "slowMa": 21,
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetR": 2,
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [
+        "maType"
+      ],
+      "summary": [],
+      "hash": null
+    }
+  },
+  {
+    "step": 13,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/answers",
+    "body": {
+      "field": "maType",
+      "value": "EMA"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "READY",
+      "message": "Listo. Revisa tus reglas; al congelarlas ya no se pueden cambiar mirando el resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "MA_CROSS",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "fastMa": 9,
+        "slowMa": 21,
+        "maType": "EMA",
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetR": 2,
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 5 minutos.",
+        "Nivel: máximo y mínimo de 8:30 a 8:45, hora de Chicago.",
+        "Señal: cruce de la EMA 9 y la 21, de 8:50 a 10:30.",
+        "Entrada: en la apertura de la vela siguiente, en contra del movimiento.",
+        "Stop: 40 ticks.",
+        "Objetivo: 80 ticks.",
+        "Salida: a las 14:30 si no tocó stop ni objetivo.",
+        "Máximo 2 trades por día.",
+        "Horas de Chicago."
+      ],
+      "hash": null
+    }
+  },
+  {
+    "step": 14,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/rules",
+    "body": {
+      "signal": "RSI",
+      "rsiPeriod": "2",
+      "rsiBuyBelow": "10",
+      "rsiSellAbove": "90"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "READY",
+      "message": "Listo. Revisa tus reglas; al congelarlas ya no se pueden cambiar mirando el resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "RSI",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "fastMa": 9,
+        "slowMa": 21,
+        "maType": "EMA",
+        "rsiPeriod": 2,
+        "rsiBuyBelow": 10,
+        "rsiSellAbove": 90,
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetR": 2,
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 5 minutos.",
+        "Nivel: máximo y mínimo de 8:30 a 8:45, hora de Chicago.",
+        "Señal: RSI(2), compra abajo de 10, vende arriba de 90, de 8:50 a 10:30.",
+        "Entrada: en la apertura de la vela siguiente, en contra del movimiento.",
+        "Stop: 40 ticks.",
+        "Objetivo: 80 ticks.",
+        "Salida: a las 14:30 si no tocó stop ni objetivo.",
+        "Máximo 2 trades por día.",
+        "Horas de Chicago."
+      ],
+      "hash": null
+    }
+  },
+  {
+    "step": 15,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/rules",
+    "body": {
+      "signal": "CANDLE_PATTERN",
+      "patterns": "ENGULFING,HAMMER"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "READY",
+      "message": "Listo. Revisa tus reglas; al congelarlas ya no se pueden cambiar mirando el resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "CANDLE_PATTERN",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "patterns": [
+          "ENGULFING",
+          "HAMMER"
+        ],
+        "fastMa": 9,
+        "slowMa": 21,
+        "maType": "EMA",
+        "rsiPeriod": 2,
+        "rsiBuyBelow": 10,
+        "rsiSellAbove": 90,
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetR": 2,
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 5 minutos.",
+        "Nivel: máximo y mínimo de 8:30 a 8:45, hora de Chicago.",
+        "Señal: vela envolvente o martillo, de 8:50 a 10:30.",
+        "Entrada: en la apertura de la vela siguiente, en contra del movimiento.",
+        "Stop: 40 ticks.",
+        "Objetivo: 80 ticks.",
+        "Salida: a las 14:30 si no tocó stop ni objetivo.",
+        "Máximo 2 trades por día.",
+        "Horas de Chicago."
+      ],
+      "hash": null
+    }
+  },
+  {
+    "step": 16,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/rules",
+    "body": {
+      "signal": "SWEEP_CLOSE_INSIDE",
+      "level": "N_DAY_HIGH_LOW",
+      "levelDays": "3",
+      "timeframe": "H4",
+      "stop": "WICK",
+      "exitTime": "",
+      "exitBars": "6"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "READY",
+      "message": "Listo. Revisa tus reglas; al congelarlas ya no se pueden cambiar mirando el resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "H4",
+        "candleStart": "17:00",
+        "level": "N_DAY_HIGH_LOW",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "levelDays": 3,
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "patterns": [
+          "ENGULFING",
+          "HAMMER"
+        ],
+        "fastMa": 9,
+        "slowMa": 21,
+        "maType": "EMA",
+        "rsiPeriod": 2,
+        "rsiBuyBelow": 10,
+        "rsiSellAbove": 90,
+        "entry": "NEXT_OPEN",
+        "stop": "WICK",
+        "stopValue": 40,
+        "stopExtraTicks": 1,
+        "target": "TICKS",
+        "targetR": 2,
+        "targetValue": 80,
+        "exitBars": 6,
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez",
+        "Stop 1 tick más allá",
+        "Velas contadas desde las 17:00, como las arma TradingView en CME"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 4 horas, contadas desde las 17:00.",
+        "Nivel: máximo y mínimo de los últimos 3 días.",
+        "Señal: una vela rompe un solo lado del nivel y cierra de vuelta adentro, de 8:50 a 10:30.",
+        "Entrada: en la apertura de la vela siguiente, en contra del movimiento.",
+        "Stop: 1 tick más allá de la punta de la vela de señal.",
+        "Objetivo: 80 ticks.",
+        "Salida: después de 6 velas si no tocó stop ni objetivo.",
+        "Máximo 2 trades por día.",
+        "Horas de Chicago."
+      ],
+      "hash": null
+    }
+  },
+  {
+    "step": 17,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/rules",
+    "body": {
+      "candleStart": "17:00",
+      "stopExtraTicks": "2"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "READY",
+      "message": "Listo. Revisa tus reglas; al congelarlas ya no se pueden cambiar mirando el resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "H4",
+        "candleStart": "17:00",
+        "level": "N_DAY_HIGH_LOW",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "levelDays": 3,
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "patterns": [
+          "ENGULFING",
+          "HAMMER"
+        ],
+        "fastMa": 9,
+        "slowMa": 21,
+        "maType": "EMA",
+        "rsiPeriod": 2,
+        "rsiBuyBelow": 10,
+        "rsiSellAbove": 90,
+        "entry": "NEXT_OPEN",
+        "stop": "WICK",
+        "stopValue": 40,
+        "stopExtraTicks": 2,
+        "target": "TICKS",
+        "targetR": 2,
+        "targetValue": 80,
+        "exitBars": 6,
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 4 horas, contadas desde las 17:00.",
+        "Nivel: máximo y mínimo de los últimos 3 días.",
+        "Señal: una vela rompe un solo lado del nivel y cierra de vuelta adentro, de 8:50 a 10:30.",
+        "Entrada: en la apertura de la vela siguiente, en contra del movimiento.",
+        "Stop: 2 ticks más allá de la punta de la vela de señal.",
+        "Objetivo: 80 ticks.",
+        "Salida: después de 6 velas si no tocó stop ni objetivo.",
+        "Máximo 2 trades por día.",
+        "Horas de Chicago."
+      ],
+      "hash": null
+    }
+  },
+  {
+    "step": 18,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/rules",
+    "body": {
+      "level": "TIME_RANGE",
+      "levelDays": "",
+      "timeframe": "M5",
+      "candleStart": "",
+      "stop": "TICKS",
+      "stopExtraTicks": "",
+      "exitBars": "",
+      "exitTime": "14:30",
+      "targetR": "",
+      "fastMa": "",
+      "slowMa": "",
+      "maType": "",
+      "rsiPeriod": "",
+      "rsiBuyBelow": "",
+      "rsiSellAbove": "",
+      "patterns": ""
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "READY",
+      "message": "Listo. Revisa tus reglas; al congelarlas ya no se pueden cambiar mirando el resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 5 minutos.",
+        "Nivel: máximo y mínimo de 8:30 a 8:45, hora de Chicago.",
+        "Señal: una vela rompe un solo lado del nivel y cierra de vuelta adentro, de 8:50 a 10:30.",
+        "Entrada: en la apertura de la vela siguiente, en contra del movimiento.",
+        "Stop: 40 ticks.",
+        "Objetivo: 80 ticks.",
+        "Salida: a las 14:30 si no tocó stop ni objetivo.",
+        "Máximo 2 trades por día.",
+        "Horas de Chicago."
+      ],
+      "hash": null
+    }
+  },
+  {
+    "step": 19,
+    "method": "GET",
+    "path": "/bots/strategy-chat/{id}",
+    "body": null,
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "READY",
+      "message": "Listo. Revisa tus reglas; al congelarlas ya no se pueden cambiar mirando el resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 5 minutos.",
+        "Nivel: máximo y mínimo de 8:30 a 8:45, hora de Chicago.",
+        "Señal: una vela rompe un solo lado del nivel y cierra de vuelta adentro, de 8:50 a 10:30.",
+        "Entrada: en la apertura de la vela siguiente, en contra del movimiento.",
+        "Stop: 40 ticks.",
+        "Objetivo: 80 ticks.",
+        "Salida: a las 14:30 si no tocó stop ni objetivo.",
+        "Máximo 2 trades por día.",
+        "Horas de Chicago."
+      ],
+      "hash": null
+    }
+  },
+  {
+    "step": 20,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/freeze",
+    "body": null,
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "FROZEN",
+      "message": "Reglas congeladas. Su código queda guardado: el mismo código siempre da el mismo resultado.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 5 minutos.",
+        "Nivel: máximo y mínimo de 8:30 a 8:45, hora de Chicago.",
+        "Señal: una vela rompe un solo lado del nivel y cierra de vuelta adentro, de 8:50 a 10:30.",
+        "Entrada: en la apertura de la vela siguiente, en contra del movimiento.",
+        "Stop: 40 ticks.",
+        "Objetivo: 80 ticks.",
+        "Salida: a las 14:30 si no tocó stop ni objetivo.",
+        "Máximo 2 trades por día.",
+        "Horas de Chicago."
+      ],
+      "hash": "bb49a5624a865ced5c4ea4e03c6115dd8d65e217994420e7159c26517983a292"
+    }
+  },
+  {
+    "step": 21,
+    "method": "POST",
+    "path": "/bots/strategy-chat/{id}/messages",
+    "body": {
+      "text": "cambia el objetivo a 3R por favor"
+    },
+    "status": 200,
+    "reply": {
+      "sessionId": "fcb8268b-18cd-4184-9beb-d79ceb24192f",
+      "language": "es",
+      "state": "FROZEN",
+      "message": "Estas reglas ya están congeladas. Para cambiar algo, empieza una estrategia nueva.",
+      "questions": [],
+      "rules": {
+        "market": "NQ",
+        "zone": "CHICAGO",
+        "timeframe": "M5",
+        "level": "TIME_RANGE",
+        "levelFrom": "08:30",
+        "levelTo": "08:45",
+        "signal": "SWEEP_CLOSE_INSIDE",
+        "sides": "ONE",
+        "direction": "AGAINST_MOVE",
+        "windowFrom": "08:50",
+        "windowTo": "10:30",
+        "entry": "NEXT_OPEN",
+        "stop": "TICKS",
+        "stopValue": 40,
+        "target": "TICKS",
+        "targetValue": 80,
+        "exitTime": "14:30",
+        "maxTradesPerDay": 2
+      },
+      "assumptions": [
+        "Lunes a viernes",
+        "Una posición a la vez"
+      ],
+      "missing": [],
+      "summary": [
+        "Mercado: NQ.",
+        "Vela: 5 minutos.",
+        "Nivel: máximo y mínimo de 8:30 a 8:45, hora de Chicago.",
+        "Señal: una vela rompe un solo lado del nivel y cierra de vuelta adentro, de 8:50 a 10:30.",
+        "Entrada: en la apertura de la vela siguiente, en contra del movimiento.",
+        "Stop: 40 ticks.",
+        "Objetivo: 80 ticks.",
+        "Salida: a las 14:30 si no tocó stop ni objetivo.",
+        "Máximo 2 trades por día.",
+        "Horas de Chicago."
+      ],
+      "hash": "bb49a5624a865ced5c4ea4e03c6115dd8d65e217994420e7159c26517983a292"
+    }
+  }
+]

@@ -71,6 +71,12 @@ public class LiveAlertService {
     private final AccountsPort accounts;
     private final LiveTradePort trades;
     private final boolean enabled;
+    /**
+     * Signals are still computed and recorded in {@code live_trade}, but every message says not to trade it: 4.3 lost
+     * out of sample (Nov 2025–Jan 2026) and its price-only base lost over 2010–2025.
+     */
+    private final boolean paperOnly;
+    static final String PAPER_ONLY = "PAPER RECORD ONLY, do not trade this.\n";
     private final List<String> symbols;
     private final Scheduler scheduler;
 
@@ -89,7 +95,8 @@ public class LiveAlertService {
 
     public LiveAlertService(RunDailyBacktestUseCase backtest, LiquiditySweepBarDataPort barData, AlertPort alerts,
                             AccountsPort accounts, LiveTradePort trades, Scheduler scheduler,
-                            @ConfigProperty(name = "alerts.enabled", defaultValue = "false") boolean enabled,
+                            @ConfigProperty(name = "signal-bot.enabled", defaultValue = "false") boolean enabled,
+                            @ConfigProperty(name = "alerts.paper-only", defaultValue = "true") boolean paperOnly,
                             @ConfigProperty(name = "alerts.symbols", defaultValue = "NQ.FUT,ES.FUT") List<String> symbols) {
         this.backtest = backtest;
         this.barData = barData;
@@ -98,6 +105,7 @@ public class LiveAlertService {
         this.trades = trades;
         this.scheduler = scheduler;
         this.enabled = enabled;
+        this.paperOnly = paperOnly;
         this.symbols = symbols;
     }
 
@@ -110,9 +118,10 @@ public class LiveAlertService {
         String schedule = "cron '%s' (%s)".formatted(config.getValue("alerts.cron", String.class),
                 config.getValue("alerts.cron-zone", String.class));
         if (enabled) {
-            LOG.infof("Live alerts enabled: %s, symbols %s, telegram configured=%s", schedule, symbols, alerts.configured());
+            LOG.infof("Live alerts enabled: %s, symbols %s, telegram configured=%s, paper only=%s", schedule, symbols,
+                    alerts.configured(), paperOnly);
         } else {
-            LOG.warnf("Live alerts DISABLED (set ALERTS_ENABLED=true to turn them on): %s", schedule);
+            LOG.warnf("Live alerts DISABLED (set SIGNAL_BOT_ENABLED=true to turn them on): %s", schedule);
         }
     }
 
@@ -153,7 +162,7 @@ public class LiveAlertService {
             Instant since = lastData != null ? lastData : firstTick;
             if (!dataWarningSent && Duration.between(since, now).compareTo(DATA_STALE_AFTER) > 0
                     && time.isAfter(FIRST_RUN.plus(DATA_STALE_AFTER))) {
-                alerts.send(AlertMessages.noMarketData(Duration.between(since, now).toMinutes()));
+                deliver(AlertMessages.noMarketData(Duration.between(since, now).toMinutes()));
                 dataWarningSent = true;
                 return "no market data for the candle ending " + to.atZone(CONFIG.zone()).toLocalTime() + " CT, warning sent";
             }
@@ -196,14 +205,14 @@ public class LiveAlertService {
             for (LiveTradeRecord row : pendingOutcome) {
                 if (!row.isOpen()) {                                 // skipped: still tell the trader how it ended
                     if (trades.recordSkippedOutcome(row.id(), t.exitType().code, t.exitAt(), t.exitPrice())) {
-                        alerts.send(AlertMessages.skippedExit(row, t.exitType(), t.exitPrice(), t.exitAt()));
+                        deliver(AlertMessages.skippedExit(row, t.exitType(), t.exitPrice(), t.exitAt()));
                     }
                     continue;
                 }
                 double pnl = (row.isLong() ? t.exitPrice() - row.entryEstimate() : row.entryEstimate() - t.exitPrice())
                         * MicroSizing.usdPerPoint(row.symbol(), row.contracts());
                 if (trades.close(row.id(), t.exitType().code, t.exitAt(), t.exitPrice(), pnl)) {
-                    alerts.send(AlertMessages.exit(row, t.exitType(), t.exitPrice(), t.exitAt(), pnl));
+                    deliver(AlertMessages.exit(row, t.exitType(), t.exitPrice(), t.exitAt(), pnl));
                 }
             }
             return what + ", exit " + t.exitType() + " for " + pendingOutcome.size() + " row(s)";
@@ -212,7 +221,7 @@ public class LiveAlertService {
         if (!time.isBefore(CLOSE_REMINDER)) {
             List<LiveTradeRecord> pending = open.stream().filter(r -> !r.reminderSent()).toList();
             if (!pending.isEmpty() && trades.markReminderSent(pending.stream().map(LiveTradeRecord::id).toList()) > 0) {
-                alerts.send(AlertMessages.closeReminder(pick.contract().root(),
+                deliver(AlertMessages.closeReminder(pick.contract().root(),
                         t.isLong(), pending.stream().map(LiveTradeRecord::accountLabel).toList()));
                 return what + ", close reminder sent";
             }
@@ -249,7 +258,7 @@ public class LiveAlertService {
                     sized.isPresent() ? null : "1 micro risks more than the account's max risk per trade",
                     null, null, null, null, false);
             if (!trades.insert(row)) continue;                       // already recorded (restart or another instance)
-            alerts.send(sized.isPresent()
+            deliver(sized.isPresent()
                     ? AlertMessages.entry(strategy, pick, account, sized.get(), lastPrice)
                     : AlertMessages.skipped(strategy, pick, account, MicroSizing.single(root, signalRisk)));
         }
@@ -288,9 +297,14 @@ public class LiveAlertService {
         }).collect(Collectors.joining("; ")));
     }
 
+    /** Every message goes out through here, flagged when the alerts are a paper record only. */
+    private void deliver(String text) {
+        alerts.send(paperOnly ? PAPER_ONLY + text : text);
+    }
+
     private void warnOnce(String message) {
         if (warningSent) return;
-        alerts.send(message);
+        deliver(message);
         warningSent = true;
     }
 

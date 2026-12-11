@@ -1,5 +1,6 @@
 package com.algofuture.bots.liquiditysweep.infrastructure.rest;
 
+import io.quarkus.resteasy.reactive.server.EndpointDisabled;
 import com.algofuture.bots.liquiditysweep.application.port.in.RunSessionBacktestUseCase;
 import com.algofuture.bots.liquiditysweep.domain.model.SessionConfig;
 import com.algofuture.bots.liquiditysweep.domain.model.SweepDetectorConfig;
@@ -33,6 +34,7 @@ import java.util.List;
  * one more level), rangeTarget=false (true → strategy 3.2: take profit at the opposite side of that range
  * when it is at least 1R away, else at rewardRisk).
  */
+@EndpointDisabled(name = "bots.api.enabled", stringValue = "false", disableIfMissing = true)
 @Path("/liquidity-sweep/session")
 @Produces(MediaType.APPLICATION_JSON)
 public class SessionSweepResource {

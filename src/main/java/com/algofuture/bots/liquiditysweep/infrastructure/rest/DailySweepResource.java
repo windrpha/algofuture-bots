@@ -1,5 +1,6 @@
 package com.algofuture.bots.liquiditysweep.infrastructure.rest;
 
+import io.quarkus.resteasy.reactive.server.EndpointDisabled;
 import com.algofuture.bots.liquiditysweep.application.port.in.RunDailyBacktestUseCase;
 import com.algofuture.bots.liquiditysweep.domain.model.ConvictionConfig;
 import com.algofuture.bots.liquiditysweep.domain.model.FootprintRules;
@@ -46,6 +47,7 @@ import java.util.Map;
  * maxRiskAtr=3.0 (needs a stopBuffer) runs 4.3: a sweep whose stop at the wick is wider than that many times the mean
  * range of the 24 candles before its confirmation does not qualify (see {@link ConvictionConfig}). 0 (default) = off.
  */
+@EndpointDisabled(name = "bots.api.enabled", stringValue = "false", disableIfMissing = true)
 @Path("/liquidity-sweep/daily")
 @Produces(MediaType.APPLICATION_JSON)
 public class DailySweepResource {

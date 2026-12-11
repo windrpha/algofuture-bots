@@ -1,5 +1,6 @@
 package com.algofuture.bots.liquiditysweep.infrastructure.rest;
 
+import io.quarkus.resteasy.reactive.server.EndpointDisabled;
 import com.algofuture.bots.liquiditysweep.application.port.out.AlertPort;
 import com.algofuture.bots.liquiditysweep.application.service.LiveAlertService;
 import com.algofuture.shared.infrastructure.rest.CorsHelper;
@@ -14,6 +15,7 @@ import jakarta.ws.rs.core.Response;
  * GET  /bots/liquidity-sweep/alerts/status → whether live alerts run and what was announced today
  * POST /bots/liquidity-sweep/alerts/test   → sends a test message to the configured Telegram chat
  */
+@EndpointDisabled(name = "bots.api.enabled", stringValue = "false", disableIfMissing = true)
 @Path("/liquidity-sweep/alerts")
 @Produces(MediaType.TEXT_PLAIN)
 public class AlertResource {

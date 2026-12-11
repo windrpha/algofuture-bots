@@ -1,5 +1,6 @@
 package com.algofuture.bots.liquiditysweep.infrastructure.rest;
 
+import io.quarkus.resteasy.reactive.server.EndpointDisabled;
 import com.algofuture.bots.liquiditysweep.application.port.in.RunLiquiditySweepBacktestUseCase;
 import com.algofuture.bots.liquiditysweep.domain.model.SweepDetectorConfig;
 import com.algofuture.shared.infrastructure.rest.CorsHelper;
@@ -27,6 +28,7 @@ import java.time.ZoneId;
  * sessionEnd=15:00, lastSweep=11:00 (empty = no cutoff), zone=America/Chicago, flatAtClose=true,
  * hourLevels=false (true = strategy 2.1: overnight 1h highs/lows are liquidity too).
  */
+@EndpointDisabled(name = "bots.api.enabled", stringValue = "false", disableIfMissing = true)
 @Path("/liquidity-sweep")
 @Produces(MediaType.APPLICATION_JSON)
 public class LiquiditySweepResource {

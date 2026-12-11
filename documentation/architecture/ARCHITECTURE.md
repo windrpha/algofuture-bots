@@ -39,6 +39,51 @@ com.algofuture
                                             LiquiditySweepResource
 ```
 
+### Strategy chat (`com.algofuture.strategychat`)
+
+A separate slice, not a bot: the chat where a trader describes a strategy in their own words and gets exact,
+frozen rules for a backtest. Claude only reads free text into rule fields; the server decides everything else.
+
+```
+strategychat/
+├── domain/model/            Field (the 30 rule fields), RuleValues (their closed lists), Rules, Extraction,
+│                            Question, Assumption, Language, ChatSession, ChatReply
+├── domain/service/          ChangeConverter (Claude's pairs → typed rules; points → ticks), Defaults, MissingFields
+│                            (the only judge of "complete"), QuestionCatalog (buttons that never call Claude),
+│                            ChatText + SpanishText/EnglishText (every line the trader reads, per language),
+│                            RuleFreezer (canonical JSON + SHA-256)
+├── application/port/out/    RuleExtractorPort, ChatSessionPort
+├── application/service/     StrategyChatService
+└── infrastructure/          ClaudeRuleExtractorAdapter (Anthropic SDK, structured output, cached system prompt in
+                             resources/strategychat/system-prompt.txt), InMemoryChatSessionAdapter,
+                             StrategyChatResource (/bots/strategy-chat)
+```
+
+`chat-evals/` holds the test descriptions and `run.py`, which grades the prompt against Claude using the same prompt
+file and the field lists parsed from `Field.java` and `RuleValues.java`.
+
+### Premarket report (`com.algofuture.premarket`)
+
+Another slice that is not a bot: a premarket statistical context report (PDF) for NQ and ES, for any date from
+2010 to today. Per-day summaries live in table premarket_day, built from trade_1m_history + trade_1m_live (read
+through `MarketDataRepository`) and topped up after each close.
+
+```
+premarket/
+├── domain/model/            Session, Instrument, LevelName, NewsType, NewsCalendar, MarketSeries, DayRecord,
+│                            Report, PremarketReport, Thresholds
+├── domain/service/          DayBuilder (bars → one DayRecord per day), LiveRolls, SessionSize (zone chances),
+│                            SimilarDays, DailyCandles, ReportBuilder
+├── application/port/out/    HistoryPort, DayStorePort, NewsCalendarPort
+├── application/service/     PremarketStatsService (loads premarket_day, keeps recent bars, adds finished days),
+│                            PremarketReportService
+└── infrastructure/          SupabaseHistoryAdapter, PremarketDayRepository, ClasspathNewsCalendarAdapter
+                             (resources/premarket/news-calendar.csv), PremarketReportResource
+                             (POST /bots/premarket-report), PdfReportRenderer + PdfCharts + PdfLayout + PdfDocument
+```
+
+Details in [`premarket-report/PREMARKET_REPORT.md`](../premarket-report/PREMARKET_REPORT.md).
+
 ## The principle: the port is the boundary
 
 The question was "should infrastructure be per slice, or shared up to a point?".
@@ -87,6 +132,15 @@ the source service:
   `db/migrations`. Writes: journal rows in `strategy` / `strategy_trade`, and live signals in `live_trade`.
 - HTTP is internal only (`quarkus.http.host=127.0.0.1`, port 8080): the REST endpoints (backtests, journal,
   alert status) are not reachable from outside the container/host.
+- The signal bot (live Telegram alerts for 4.3) and the daily 4.3 backtest journal are off by default: they run only
+  with `SIGNAL_BOT_ENABLED=true` and `BACKTEST_CRON=<cron>`. The switch is the property `signal-bot.enabled`, not
+  `alerts.enabled`: the ECS task definition still sets `ALERTS_ENABLED=true`, and Quarkus maps that variable straight
+  onto a property named `alerts.enabled`, so the old name would have kept the bot on. The alert loop's liveness check stays UP while the bot is off.
+- The application endpoints are switched off at build time (`@EndpointDisabled` on every resource except
+  `PremarketReportResource`, property `bots.api.enabled=false`; `%dev.bots.api.enabled=true` keeps them in
+  `quarkusDev`): the deployed service exposes only `POST /bots/premarket-report` and the health endpoints below, and
+  answers 404 on every other `/bots/...` route. To bring one back, build with
+  `-Dbots.api.enabled=true` (it is a build-time property, so a runtime environment variable does not enable it).
 - Application routes live under `quarkus.http.root-path=/bots` (same convention as the data service's
   `/data-service`); `non-application-root-path=/q` is absolute, so health stays at the standard `/q/health`.
 - Health (SmallRye Health), also internal: `/q/health/live` (the alert loop ran in the last minutes of the

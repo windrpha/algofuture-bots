@@ -21,8 +21,13 @@ dependencies {
     implementation("io.quarkus:quarkus-jdbc-postgresql")
     implementation("io.quarkus:quarkus-scheduler")
     implementation("io.quarkus:quarkus-smallrye-health")
+    implementation("com.anthropic:anthropic-java:3.2.0")
     testImplementation("io.quarkus:quarkus-junit5")
     testImplementation("io.rest-assured:rest-assured")
+    // reads the premarket report PDFs back in the tests (the app writes them itself, without PDFBox)
+    testImplementation("org.apache.pdfbox:pdfbox:3.0.5") {
+        exclude(group = "commons-logging", module = "commons-logging")
+    }
 }
 
 group = "com.algofuture"
