@@ -135,6 +135,10 @@ curl -s -X POST http://127.0.0.1:8080/bots/premarket-report \
 - `date` (yyyy-MM-dd) is required: any trading day from 2010-06-08 to today.
 - `news` is optional. `type` is `CPI`, `NFP`, `FOMC` or `OTHER`. When sent, it is the day's news (and its type is
   used to pick the similar days); otherwise the calendar's releases of that day are used.
+- `asOf` is optional: a New York time from 09:31 to 16:00 (`"asOf": "10:30"`). The same PDF, updated to that time of
+  the session with the 1-minute bars before it: zones already reached are listed with their time, and the others show
+  the chance of being reached between `asOf` and 16:00 (see "Updated to a time of the session" below). File name
+  `premarket-report-2025-10-24-1030.pdf`. For today, the data must already have the bar before `asOf` (else 422).
 
 ## The PDF
 
@@ -167,11 +171,32 @@ and ES (`TrackRecord`). On 2022-12 to 2026-12 it reads e.g. "said 70%, reached 7
 the same data gives the same PDF, byte for byte. The similar days' trajectory, scenarios and the 15-minute plan chart
 are still computed (`Report`) but no longer printed.
 
+### Updated to a time of the session (`asOf`)
+
+The 09:29 % says nothing about what the session did since: zones that the 09:29 report gave 80-90% and that were
+still not reached by mid-morning were reached only 35-42% of the time (2016-2026). With `asOf`, each zone not reached
+yet gets a new chance from `IntradayTouch`: a logistic regression fitted on the earlier days at every half hour from
+10:00 to 15:30 (each zone of those days not reached by then is one case), on what is known at that minute, scaled by
+the day's forecast range F: log of the distance from the last close to the zone, the range of the closes so far, how
+far the closes went toward and away from the zone from the 09:29 price, the zone's distance at 09:29, its side, and
+the share of the session left. Whether a case was reached comes from the level's first touch minute (highs and
+lows). Measured on 2016-2026, each year from earlier years only (Brier score vs. the 09:29 %): +16% to +23% better at
+10:00, +32% to +43% at 11:00, +60% to +70% at 14:00, NQ and ES, both halves; said 50-60% -> reached 56%, said 80-90%
+-> reached 80-82%. The fit takes a few seconds and is kept per instrument and date (the last 20).
+
+On the PDF: the title says "updated to 10:30", the header shows the price at that time (and the 09:29 price), the
+chart's candles run to that time and its dotted line is the price then, the zones on the chart are the same as at
+09:29 (those already reached as gray dashed lines with the time, the others with their updated % and "(was X%)", their 09:29 %),
+and under the chart come the New York high and low so far and every zone already reached with its time. The 80% range, the usual extreme windows and the track record stay those of 09:29.
+It is still context: how likely each remaining zone is with the time left, not which way the price goes (a model
+asked whether a zone holds or breaks when first touched scored no better than a coin, AUC 0.50-0.53).
+
 Errors come back as JSON `{"error": "..."}`:
 
-- 400: invalid date or news type, or a body that is not JSON.
+- 400: invalid date or news type, an `asOf` outside 09:31-16:00, or a body that is not JSON.
 - 404: the date is before 2010-06-08 or after today, or a weekend, holiday or data hole.
-- 422: the day has no reliable data before New York, not enough history, or it is today before 09:00 New York.
+- 422: the day has no reliable data before New York, not enough history, it is today before 09:00 New York, or
+  the data does not reach `asOf` yet.
 - 503: the report is off (`premarket.enabled=false`, or premarket_day has no rows of the current version), or the
   statistics did not load within 30 seconds.
 

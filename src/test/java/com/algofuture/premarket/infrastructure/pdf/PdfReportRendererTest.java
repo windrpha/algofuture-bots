@@ -67,6 +67,31 @@ class PdfReportRendererTest {
     }
 
     @Test
+    void updatedToATimeItShowsTheUpdatedChanceAndTheZonesReached() throws Exception {
+        Report nq = instrument("NQ", 25466.75).withIntraday(new Report.Intraday("10:30", 25400.25, 25530.0, 25380.5, List.of(
+                new Report.IntradayLevel("BEFORE_NY_HIGH", null, "09:41"),
+                new Report.IntradayLevel("PREVIOUS_DAY_HIGH", 0.34, null))));
+        Report es = instrument("ES", 6791.5).withIntraday(new Report.Intraday("10:30", 6790.0, 6800.0, 6780.0, List.of(
+                new Report.IntradayLevel("BEFORE_NY_HIGH", 0.52, null),
+                new Report.IntradayLevel("PREVIOUS_DAY_HIGH", 0.61, null))));
+        PremarketReport r = report();
+        PremarketReport updated = new PremarketReport(r.date(), r.dataFrom(), r.dataUntil(), List.of(nq, es),
+                r.relativeStrength(), r.strengthGroup(), r.today(), r.week(), r.newsSource(), r.notes());
+
+        assertEquals(PdfReportRenderer.likelyZones(instrument("NQ", 25466.75)), PdfReportRenderer.likelyZones(nq));
+        assertEquals("premarket-report-2025-10-24-1030.pdf", PdfReportRenderer.fileName(updated));
+        try (PDDocument doc = Loader.loadPDF(PdfReportRenderer.render(updated))) {
+            String text = new PDFTextStripper().getText(doc);
+            for (String expected : List.of("Friday 2025-10-24 - updated to 10:30", "NQ   25400.25 at 10:30",
+                    "Reached by 10:30: Pre-New York high 25523.25 (09:41)", "New York so far: high 25530.00, low 25380.50", "No zone reached by 10:30",
+                    "34%  25288.00  Previous day high  (was ", "Reached 09:41  25523.25  Pre-New York high  (was ",
+                    "Gray dashed line", "At 10:30 25400.25", "between 10:30 and 16:00")) {
+                assertTrue(text.contains(expected), "missing: " + expected);
+            }
+        }
+    }
+
+    @Test
     void dayWords() {
         assertEquals("BIG", PdfReportRenderer.dayWord(0.82));
         assertEquals("NORMAL", PdfReportRenderer.dayWord(0.55));
@@ -147,6 +172,6 @@ class PdfReportRendererTest {
                 new Report.TrackRecord(LocalDate.of(2021, 10, 24), LocalDate.of(2025, 10, 23), 990, List.of(
                         new Report.TrackBand(0, 0.2, 200, 0.14, 0.13), new Report.TrackBand(0.2, 0.4, 725, 0.31, 0.35),
                         new Report.TrackBand(0.4, 0.6, 888, 0.5, 0.5), new Report.TrackBand(0.6, 0.8, 929, 0.7, 0.72),
-                        new Report.TrackBand(0.8, 1.0, 948, 0.9, 0.89))));
+                        new Report.TrackBand(0.8, 1.0, 948, 0.9, 0.89))), null);
     }
 }

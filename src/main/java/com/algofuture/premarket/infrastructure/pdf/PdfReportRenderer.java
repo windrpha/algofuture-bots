@@ -18,7 +18,8 @@ import java.util.Locale;
  * Renders a {@link PremarketReport}: NQ on page 1 (with the news) and the S&P 500 on page 2, each a line with the last
  * price and how big the day is expected to be, a tall chart of 3-hour candles where the zones likely to be hit today
  * are drawn by how likely they are (labels over their bands), and a line with the 80% range and when the day's high or
- * low is usually made. Page 3: how to read the zones and how reliable the % has been.
+ * low is usually made. Page 3: how to read the zones and how reliable the % has been. Updated to a time of the session
+ * ({@link Report#intraday()}), the zones show their updated chance and the zones already reached are listed.
  */
 public final class PdfReportRenderer {
     /** English day names, without locale data (the native image keeps only what it needs). */
@@ -30,7 +31,14 @@ public final class PdfReportRenderer {
     }
 
     public static String fileName(PremarketReport r) {
-        return "premarket-report-" + r.date() + ".pdf";
+        String asOf = asOf(r);
+        return "premarket-report-" + r.date() + (asOf == null ? "" : "-" + asOf.replace(":", "")) + ".pdf";
+    }
+
+    /** The time the zones were updated to, null for the report as of 09:29. */
+    static String asOf(PremarketReport r) {
+        return r.instruments().isEmpty() || r.instruments().getFirst().intraday() == null ? null
+                : r.instruments().getFirst().intraday().asOf();
     }
 
     public static byte[] render(PremarketReport r) {
@@ -39,8 +47,9 @@ public final class PdfReportRenderer {
         pdf.text(PdfLayout.LEFT, pdf.y() - 8, "PREMARKET REPORT - NOT A TRADING SIGNAL OR INVESTMENT ADVICE",
                 pdf.regular, 7, PdfLayout.MUTED);
         pdf.space(12);
-        pdf.text(PdfLayout.LEFT, pdf.y() - 17, "NQ and S&P 500 - " + DAYS[r.date().getDayOfWeek().ordinal()] + " " + r.date(),
-                pdf.bold, 17, PdfLayout.TEXT);
+        String asOf = asOf(r);
+        pdf.text(PdfLayout.LEFT, pdf.y() - 17, "NQ and S&P 500 - " + DAYS[r.date().getDayOfWeek().ordinal()] + " " + r.date()
+                + (asOf == null ? "" : " - updated to " + asOf), pdf.bold, 17, PdfLayout.TEXT);
         pdf.space(26);
         news(pdf, r);
         for (int i = 0; i < r.instruments().size(); i++) {
@@ -50,7 +59,7 @@ public final class PdfReportRenderer {
             instrument(pdf, r.instruments().get(i));
         }
         pdf.newPage();
-        legend(pdf);
+        legend(pdf, asOf);
         trackRecord(pdf, r);
         return pdf.finish(title + " - NQ and S&P 500 - statistical context, not a trading signal or investment advice",
                 r.toString());
@@ -58,7 +67,11 @@ public final class PdfReportRenderer {
 
     private static void instrument(PdfLayout pdf, Report x) {
         float y = pdf.y();
-        String head = String.format(Locale.ROOT, "%s   %s  (%+.2f%%)", name(x), price(x.referencePrice()), x.conditions().gapPct());
+        Report.Intraday now = x.intraday();
+        String head = now == null
+                ? String.format(Locale.ROOT, "%s   %s  (%+.2f%%)", name(x), price(x.referencePrice()), x.conditions().gapPct())
+                : String.format(Locale.ROOT, "%s   %s at %s  (09:29: %s)", name(x), price(now.lastPrice()), now.asOf(),
+                price(x.referencePrice()));
         pdf.text(PdfLayout.LEFT, y - 11, head, pdf.bold, 11.5f, PdfLayout.TEXT);
         SessionRange range = x.sessionRange();
         if (range != null) {
@@ -68,9 +81,19 @@ public final class PdfReportRenderer {
                     range.percentile() >= 0.7 ? PdfLayout.DOWN : PdfLayout.TEXT);
         }
         pdf.space(16);
-        float height = pdf.y() - PdfLayout.BOTTOM - UNDER_CHART;    // the chart takes the rest of the page
+        List<String> under = new ArrayList<>();
+        float lineHeight = 11;
+        if (now != null) {
+            under.add(String.format(Locale.ROOT, "New York so far: high %s, low %s", price(now.high()), price(now.low())));
+            under.addAll(wrap(pdf, reached(x), PdfLayout.WIDTH));
+        }
+        float height = pdf.y() - PdfLayout.BOTTOM - UNDER_CHART - under.size() * lineHeight;    // the chart takes the rest
         PdfCharts.contextCandles(pdf, x, likelyZones(x), PdfLayout.LEFT, pdf.y(), PdfLayout.WIDTH, height);
         pdf.space(height + 2);
+        for (String line : under) {
+            pdf.text(PdfLayout.LEFT, pdf.y() - 9, line, pdf.regular, 8.2f, PdfLayout.TEXT);
+            pdf.space(lineHeight);
+        }
         List<String> facts = new ArrayList<>();
         if (range != null) {
             facts.add("80% range today " + price(range.rangeLow()) + " - " + price(range.rangeHigh()));
@@ -93,8 +116,38 @@ public final class PdfReportRenderer {
         pdf.space(18);
     }
 
+    /** "Reached by 10:30: Pre-New York high 25523.25 at 09:41, ..." or "No zone reached by 10:30". */
+    static String reached(Report x) {
+        List<String> parts = new ArrayList<>();
+        for (Report.IntradayLevel l : x.intraday().levels()) {
+            if (l.reachedAt() != null) {
+                LevelStat level = x.levels().stream().filter(s -> s.key().equals(l.key())).findFirst().orElseThrow();
+                parts.add(level.label() + " " + price(level.price()) + " (" + l.reachedAt() + ")");
+            }
+        }
+        String asOf = x.intraday().asOf();
+        return parts.isEmpty() ? "No zone reached by " + asOf : "Reached by " + asOf + ": " + String.join(", ", parts);
+    }
+
+    /** Splits {@code text} at ", " into lines no wider than {@code width} in the regular 8.2 pt font. */
+    static List<String> wrap(PdfLayout pdf, String text, float width) {
+        List<String> lines = new ArrayList<>();
+        String line = "";
+        for (String part : text.split(", ")) {
+            String next = line.isEmpty() ? part : line + ", " + part;
+            if (!line.isEmpty() && pdf.width(next, pdf.regular, 8.2f) > width) {
+                lines.add(line + ",");
+                line = part;
+            } else {
+                line = next;
+            }
+        }
+        lines.add(line);
+        return lines;
+    }
+
     /** How to read the page: the parts of a zone label, the level names and the marks on the chart. */
-    private static void legend(PdfLayout pdf) {
+    private static void legend(PdfLayout pdf, String asOf) {
         float size = 7f;
         float row = size + 3.2f;
         float left = PdfLayout.LEFT;
@@ -104,7 +157,9 @@ public final class PdfReportRenderer {
         float sx = left + 112;
         String[] parts = {"50%", "26840.00", "Pre-New York high", "~10:31"};
         String[] meanings = {
-                "chance that price reaches the level between 09:30 and 16:00 today (16 years of days, scaled to today's expected size)",
+                asOf == null
+                        ? "chance that price reaches the level between 09:30 and 16:00 today (16 years of days, scaled to today's expected size)"
+                        : "chance that price reaches the level between " + asOf + " and 16:00, updated from what the session did so far",
                 "price of the level",
                 "which level it is (names below)",
                 "usual time of the first touch, on the days it was reached"};
@@ -135,16 +190,30 @@ public final class PdfReportRenderer {
         String[][] marks = {
                 {"Orange line", "a zone, with its price tag on the right axis; the thicker and more orange, the likelier it is reached today (60% or more: bold)"},
                 {"Blue box", "80% range: on 80% of past days of this expected size, the whole New York session (high and low) stayed inside"},
-                {"Dotted line", "last price before 09:30 (dark tag); stripes: one session each (18:00 to 18:00); time axis: hour (NY) every 6 hours, then the session date"},
+                {"Dotted line", (asOf == null ? "last price before 09:30" : "price at " + asOf) + " (dark tag); stripes: one session each (18:00 to 18:00); time axis: hour (NY) every 6 hours, then the session date"},
                 {"BIG / NORMAL / SMALL day", "today's expected New York range against the last 250 days (BIG: top 30%, SMALL: bottom 30%)"}};
         for (String[] m : marks) {
             pdf.text(left, pdf.y() - size, m[0], pdf.bold, size, PdfLayout.TEXT);
             pdf.text(left + 112, pdf.y() - size, m[1], pdf.regular, size, PdfLayout.MUTED);
             pdf.space(row);
         }
+        if (asOf != null) {
+            pdf.space(3);
+            pdf.text(left, pdf.y() - size, "Gray dashed line", pdf.bold, size, PdfLayout.TEXT);
+            pdf.text(left + 112, pdf.y() - size, "a 09:29 zone already reached, with the time of the first touch; "
+                    + "\"(was 61%)\": the zone's chance in the 09:29 report", pdf.regular, size, PdfLayout.MUTED);
+            pdf.space(row);
+            pdf.text(left, pdf.y() - size, "Updated %", pdf.bold, size, PdfLayout.TEXT);
+            pdf.text(left + 112, pdf.y() - size, "re-estimated from the session so far (2016-2026, each year from earlier years only: "
+                    + "said 50-60% -> reached 56%, said 80-90% -> reached ~80%); the table below is for the 09:29 %", pdf.regular, size, PdfLayout.MUTED);
+            pdf.space(row);
+        }
     }
 
-    /** The zones likely to be hit today ({@link Zones}), highest price first. */
+    /**
+     * The zones likely to be hit today ({@link Zones}), highest price first: the 09:29 ones, also when the report is
+     * updated to a time of the session (the chart then marks those reached and shows the updated chance of the others).
+     */
     static List<LevelStat> likelyZones(Report x) {
         List<Zones.Candidate<LevelStat>> candidates = x.levels().stream()
                 .filter(l -> l.touch().value() != null && !l.side().equals("at price"))
