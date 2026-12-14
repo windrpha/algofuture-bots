@@ -76,7 +76,7 @@ public final class ReportBuilder {
         }
         return new Report(today.instrument().name(), today.date(), ref, today.refTime(), round(adr), allNotes, conditions(newsSource), dayType(), similarDays(), levels(days), gap(days), extremes(days),
                 probability(days.stream().filter(d -> d.outcome().close() > d.outcome().open()).count(), days.size()),
-                path(days), scenarios, likely.key(), candles(), contextCandles, sessionRange(), trackRecord);
+                path(days), scenarios, likely.key(), candles(), contextCandles, sessionRange(), trackRecord, null);
     }
 
     private ConditionsView conditions(String newsSource) {

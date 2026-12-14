@@ -17,6 +17,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
@@ -27,8 +28,13 @@ import java.util.Map;
  * <pre>
  * POST /bots/premarket-report
  *   {"date": "2025-10-24",
- *    "news": [{"type": "CPI", "time": "08:30", "description": "September CPI"}]}     news is optional
+ *    "news": [{"type": "CPI", "time": "08:30", "description": "September CPI"}],    news is optional
+ *    "asOf": "10:30"}                                                                 optional, New York time
  *   → 200 application/pdf
+ * </pre>
+ * With {@code asOf} (09:31-16:00) the zones are updated to that time of the New York session: reached ones show when,
+ * the others the chance of being reached between then and 16:00.
+ * <pre>
  * </pre>
  * The body is read as JSON whatever Content-Type the client sends (curl without -H, Postman "Text"), so a missing
  * header never ends in 415. Errors: {"error": "..."} with 400 (bad input), 404 (no data that day), 422 (day cannot be
@@ -42,7 +48,7 @@ public class PremarketReportResource {
     public record NewsBody(String type, String time, String description) {
     }
 
-    public record ReportBody(String date, List<NewsBody> news) {
+    public record ReportBody(String date, List<NewsBody> news, String asOf) {
     }
 
     private final PremarketReportService reports;
@@ -59,7 +65,7 @@ public class PremarketReportResource {
         try {
             ReportBody body = body(raw);
             LocalDate date = date(body.date());
-            PremarketReport report = reports.report(date, news(date, body.news()));
+            PremarketReport report = reports.report(date, news(date, body.news()), asOf(body.asOf()));
             return CorsHelper.apply(Response.ok(PdfReportRenderer.render(report), PDF)
                     .header("Content-Disposition", "inline; filename=\"" + PdfReportRenderer.fileName(report) + "\"")).build();
         } catch (IllegalArgumentException e) {
@@ -102,6 +108,23 @@ public class PremarketReportResource {
         } catch (DateTimeParseException e) {
             throw new IllegalArgumentException("Invalid date: " + value + " (use yyyy-MM-dd)");
         }
+    }
+
+    /** "HH:mm" New York time inside the session, after its first minute; null when not sent. */
+    static LocalTime asOf(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        LocalTime t;
+        try {
+            t = LocalTime.parse(value.trim());
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid asOf: " + value + " (use HH:mm, New York time)");
+        }
+        if (!t.isAfter(LocalTime.of(9, 30)) || t.isAfter(LocalTime.of(16, 0)) || t.getSecond() != 0) {
+            throw new IllegalArgumentException("asOf must be a New York time from 09:31 to 16:00, got " + value);
+        }
+        return t;
     }
 
     static List<NewsEvent> news(LocalDate date, List<NewsBody> news) {

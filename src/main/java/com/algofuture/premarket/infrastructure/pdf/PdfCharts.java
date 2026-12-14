@@ -57,8 +57,10 @@ final class PdfCharts {
         }
         int slots = candles.size() + 1;
 
-        double lo = r.referencePrice();
-        double hi = r.referencePrice();
+        double last = r.intraday() == null ? r.referencePrice() : r.intraday().lastPrice();
+        String lastLabel = r.intraday() == null ? "Last " : "At " + r.intraday().asOf() + " ";
+        double lo = Math.min(r.referencePrice(), last);
+        double hi = Math.max(r.referencePrice(), last);
         for (Candle c : candles) {
             lo = Math.min(lo, c.low());
             hi = Math.max(hi, c.high());
@@ -90,7 +92,7 @@ final class PdfCharts {
         }
         List<Float> tagYs = new ArrayList<>();
         zones.forEach(z -> tagYs.add(s.y(z.price())));
-        tagYs.add(s.y(r.referencePrice()));
+        tagYs.add(s.y(last));
         s.priceGrid(pdf, Math.max(6, (int) (s.h / 22)), tagYs);
         // a tick and a light line every 6 hours, labelled with the time; the session's date on a second row
         float hourEnd = Float.NEGATIVE_INFINITY;
@@ -121,15 +123,29 @@ final class PdfCharts {
             lastEnd = tx + lw;
         }
 
-        // zones: a line across the chart, wider and more orange when likelier
+        // zones: a line across the chart, wider and more orange when likelier; updated to a time, a zone already
+        // reached is a gray dashed line with the time it was reached
         List<Label> labels = new ArrayList<>();
         List<Label> tags = new ArrayList<>();
         for (LevelStat z : zones) {
             float zy = s.y(z.price());
-            double p = z.touch().value() == null ? 0 : z.touch().value();
+            Report.IntradayLevel now = intraday(r, z);
+            if (now != null && now.reachedAt() != null) {
+                pdf.dash(4, 3);
+                pdf.line(s.x0, zy, s.right(), zy, PdfLayout.MUTED, 0.9f);
+                pdf.dash(0, 0);
+                labels.add(new Label(zy, "Reached " + now.reachedAt() + "  " + price(z.price()) + "  " + z.label()
+                        + morning(z), PdfLayout.MUTED, false, PdfLayout.MUTED));
+                tags.add(new Label(zy, price(z.price()), PdfLayout.WHITE, true, PdfLayout.MUTED));
+                continue;
+            }
+            Double updated = now == null ? null : now.probability();
+            double p = updated != null ? updated : z.touch().value() == null ? 0 : z.touch().value();
             Rgb color = zoneColor(p);
             pdf.line(s.x0, zy, s.right(), zy, color, (float) (0.8 + 2.4 * p));
-            labels.add(new Label(zy, zoneLabel(z), p >= 0.6 ? PdfLayout.ZONE_TEXT : PdfLayout.TEXT, p >= 0.6, color));
+            String text = updated == null ? zoneLabel(z)
+                    : String.format(Locale.ROOT, "%.0f%%  %s  %s%s", updated * 100, price(z.price()), z.label(), morning(z));
+            labels.add(new Label(zy, text, p >= 0.6 ? PdfLayout.ZONE_TEXT : PdfLayout.TEXT, p >= 0.6, color));
             tags.add(new Label(zy, price(z.price()), p >= 0.4 ? PdfLayout.WHITE : PdfLayout.TEXT, true, color));
         }
 
@@ -157,12 +173,12 @@ final class PdfCharts {
             pdf.fillRect(cx - body / 2, y0, body, bh, color);
         }
 
-        float refY = s.y(r.referencePrice());
+        float refY = s.y(last);
         pdf.dash(1.5f, 2);
         pdf.line(s.x0, refY, s.right(), refY, PdfLayout.TEXT, 0.6f);
         pdf.dash(0, 0);
-        labels.add(new Label(refY, "Last " + price(r.referencePrice()), PdfLayout.TEXT, true, PdfLayout.TEXT));
-        tags.add(new Label(refY, price(r.referencePrice()), PdfLayout.WHITE, true, PdfLayout.TEXT));
+        labels.add(new Label(refY, lastLabel + price(last), PdfLayout.TEXT, true, PdfLayout.TEXT));
+        tags.add(new Label(refY, price(last), PdfLayout.WHITE, true, PdfLayout.TEXT));
 
         overlayLabels(pdf, s, labels);
         axisTags(pdf, s, tags);
@@ -248,6 +264,22 @@ final class PdfCharts {
     private static String zoneLabel(LevelStat z) {
         String touch = z.touch().value() == null ? "-" : String.format(Locale.ROOT, "%.0f%%", z.touch().value() * 100);
         return touch + "  " + price(z.price()) + "  " + z.label() + (z.typicalTime() == null ? "" : "  ~" + z.typicalTime());
+    }
+
+    /** The zone's state at the report's time (matched by price: one zone per price), or null when not updated. */
+    private static Report.IntradayLevel intraday(Report r, LevelStat z) {
+        if (r.intraday() == null) {
+            return null;
+        }
+        java.util.Map<String, Double> prices = new java.util.HashMap<>();
+        r.levels().forEach(l -> prices.put(l.key(), l.price()));
+        return r.intraday().levels().stream().filter(l -> Double.valueOf(z.price()).equals(prices.get(l.key())))
+                .findFirst().orElse(null);
+    }
+
+    /** "  (was 61%)": the chance at 09:29. */
+    private static String morning(LevelStat z) {
+        return z.touch().value() == null ? "" : String.format(Locale.ROOT, "  (was %.0f%%)", z.touch().value() * 100);
     }
 
     /** Stronger orange for a likelier touch: under 40%, 40-60%, 60% and more. */

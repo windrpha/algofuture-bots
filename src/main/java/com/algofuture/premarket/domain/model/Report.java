@@ -27,7 +27,26 @@ public record Report(
         List<Candle> candles,
         List<Candle> contextCandles,
         SessionRange sessionRange,
-        TrackRecord trackRecord) {
+        TrackRecord trackRecord,
+        Intraday intraday) {
+
+    /** The same report updated to a minute of the New York session ({@code intraday} set). */
+    public Report withIntraday(Intraday value) {
+        return new Report(instrument, date, referencePrice, referenceTime, adr, notes, conditions, dayType, similarDays,
+                levels, gap, extremes, closeAboveOpen, path, scenarios, mostLikelyScenario, candles, contextCandles,
+                sessionRange, trackRecord, value);
+    }
+
+    /**
+     * The zones updated during the session ({@code asOf}, New York time HH:mm): the last price, the session's high and
+     * low so far, and per candidate zone either when it was reached or its updated chance of being reached by 16:00.
+     */
+    public record Intraday(String asOf, double lastPrice, double high, double low, List<IntradayLevel> levels) {
+    }
+
+    /** {@code key}: the {@link LevelName}; {@code probability} null once reached; {@code reachedAt} HH:mm or null. */
+    public record IntradayLevel(String key, Double probability, String reachedAt) {
+    }
 
     /**
      * The session-size forecast: expected New York range (points), and the range from the 09:29 price that held the
