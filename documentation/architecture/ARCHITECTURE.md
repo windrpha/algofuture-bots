@@ -74,11 +74,11 @@ premarket/
 │                            Report, PremarketReport, Thresholds
 ├── domain/service/          DayBuilder (bars → one DayRecord per day), LiveRolls, SessionSize (zone chances),
 │                            SimilarDays, DailyCandles, ReportBuilder
-├── application/port/out/    HistoryPort, DayStorePort, NewsCalendarPort
+├── application/port/out/    HistoryPort, DayStorePort, NewsCalendarPort, ReportDeliveryPort
 ├── application/service/     PremarketStatsService (loads premarket_day, keeps recent bars, adds finished days),
-│                            PremarketReportService
+│                            PremarketReportService, PremarketTelegramJob (sends the PDF at 09:29 and hourly updates)
 └── infrastructure/          SupabaseHistoryAdapter, PremarketDayRepository, ClasspathNewsCalendarAdapter
-                             (resources/premarket/news-calendar.csv), PremarketReportResource
+                             (resources/premarket/news-calendar.csv), TelegramReportAdapter, PremarketReportResource
                              (POST /bots/premarket-report), PdfReportRenderer + PdfCharts + PdfLayout + PdfDocument
 ```
 
