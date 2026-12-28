@@ -200,6 +200,22 @@ Errors come back as JSON `{"error": "..."}`:
 - 503: the report is off (`premarket.enabled=false`, or premarket_day has no rows of the current version), or the
   statistics did not load within 30 seconds.
 
+## On Telegram
+
+`PremarketTelegramJob` sends the PDF to the Telegram chat of `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` (the same
+variables as the signal bot's alerts; without them nothing is sent), on weekdays, New York time:
+
+- `premarket.telegram.report-cron` (default `30 29 9 ? * MON-FRI`): the report as of 09:29, before the open. At
+  09:29:30 the last closed minute is 09:28, so the reference price is the 09:28 close.
+- `premarket.telegram.update-cron` (default `45 0 10-16 ? * MON-FRI`): the report updated (`asOf`) to the minute the
+  job wakes up in: 10:00, 11:00 ... 16:00. The 45 s wait leaves the feed time to write the minute that just closed
+  (it lands 0.5 s after the close at the median, 13 s at the 99th percentile, 31 s at most).
+
+Each can be overridden with `PREMARKET_TELEGRAM_REPORT_CRON` / `PREMARKET_TELEGRAM_UPDATE_CRON`; `off` disables it,
+and both are off in dev and test. Weekends and holidays (404) are skipped quietly. Any other failure (a minute not in
+the data yet, statistics still loading) is retried 3 times 20 s apart; if it still fails, a text notice says why, once
+a day per kind, so a short session (e.g. Christmas Eve) does not repeat it every hour.
+
 ## Still to do
 
 - **News calendar.** CPI, NFP and FOMC up to December 2026; it needs the 2027 releases (and possibly more types).
