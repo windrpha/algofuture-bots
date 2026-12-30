@@ -3,6 +3,7 @@ package com.algofuture.premarket.application.service;
 import com.algofuture.premarket.application.port.out.ReportDeliveryPort;
 import com.algofuture.premarket.application.service.PremarketTelegramJob.Result;
 import com.algofuture.premarket.domain.model.PremarketReport;
+import com.algofuture.premarket.domain.model.Report;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -46,7 +47,14 @@ class PremarketTelegramJobTest {
     }
 
     static PremarketReport report(LocalDate date) {
-        return new PremarketReport(date, null, null, List.of(), null, null, List.of(), List.of(), null, List.of());
+        return report(date, "09:28");
+    }
+
+    /** A report whose last price before New York is at {@code referenceTime}; nothing else is filled in. */
+    static PremarketReport report(LocalDate date, String referenceTime) {
+        Report nq = new Report("NQ", date, 0, referenceTime, 0, List.of(), null, null, null, List.of(), null, null, null,
+                null, List.of(), null, List.of(), List.of(), null, null, null);
+        return new PremarketReport(date, null, null, List.of(nq), null, null, List.of(), List.of(), null, List.of());
     }
 
     static PremarketTelegramJob job(PremarketTelegramJob.ReportSource source, FakeDelivery delivery, String nyTime) {
@@ -63,8 +71,14 @@ class PremarketTelegramJobTest {
             return report(date);
         }, delivery, "09:29:30").beforeTheOpen();
         assertEquals(java.util.Collections.singletonList(null), asked);
-        assertEquals(List.of("Premarket report 2026-12-28 · as of 09:29 New York\n" + PremarketTelegramJob.DISCLAIMER),
-                delivery.captions);
+        assertEquals(List.of("Premarket report 2026-12-28 · premarket as of 09:28 New York (08:28 CT)\n"
+                + PremarketTelegramJob.DISCLAIMER), delivery.captions);
+    }
+
+    @Test
+    void theFirstPremarketReportShowsItsOwnTime() {
+        assertEquals("Premarket report 2026-12-28 · premarket as of 09:00 New York (08:00 CT)\n" + PremarketTelegramJob.DISCLAIMER,
+                PremarketTelegramJob.caption(report(DAY, "09:00"), DAY, null));
     }
 
     @Test
@@ -76,7 +90,7 @@ class PremarketTelegramJobTest {
             return report(date);
         }, delivery, "10:00:45").duringTheSession();
         assertEquals(List.of(LocalTime.of(10, 0)), asked);
-        assertTrue(delivery.captions.get(0).contains("zones updated to 10:00 New York"));
+        assertTrue(delivery.captions.get(0).contains("zones updated to 10:00 New York (09:00 CT)"));
     }
 
     @Test
@@ -123,7 +137,8 @@ class PremarketTelegramJobTest {
         assertEquals(Result.NOT_SENT, job.send(DAY, LocalTime.of(15, 0)));
         assertEquals(Result.NOT_SENT, job.send(DAY, null));
         assertEquals(2, delivery.notices.size());
-        assertTrue(delivery.notices.get(0).endsWith("could not be built: the data has bars up to 12:59"));
+        assertEquals("Premarket report 2026-12-28 updated to 14:00 New York could not be built: the data has bars up to 12:59",
+                delivery.notices.get(0));
     }
 
     @Test
