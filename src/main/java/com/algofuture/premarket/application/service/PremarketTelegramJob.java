@@ -12,6 +12,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
@@ -19,8 +20,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Sends the premarket report to Telegram on its own: the report as of 09:29 before the open
- * ({@code premarket.telegram.report-cron}) and the report updated to the time of the session during New York
+ * Sends the premarket report to Telegram on its own: the report with the bars so far before the open
+ * ({@code premarket.telegram.report-cron}, 09:01 and 09:29 by default; it cannot be built before the pre-New York data
+ * reaches 09:00) and the report updated to the time of the session during New York
  * ({@code premarket.telegram.update-cron}, the minute the job wakes up in becomes {@code asOf}). Both crons are New York
  * time; "off" disables a job.
  * <p>
@@ -35,6 +37,8 @@ public class PremarketTelegramJob {
     static final int ATTEMPTS = 3;
     static final Duration RETRY_DELAY = Duration.ofSeconds(20);
     static final String DISCLAIMER = "Statistical context, not a trading signal or investment advice.";
+    /** The trader reads the times in Central time as well. */
+    static final ZoneId CENTRAL = ZoneId.of("America/Chicago");
 
     /** The report of a date, as of 09:29 ({@code asOf} null) or updated to a time of the session. */
     interface ReportSource {
@@ -90,7 +94,7 @@ public class PremarketTelegramJob {
         for (int attempt = 1; attempt <= ATTEMPTS; attempt++) {
             try {
                 PremarketReport report = reports.report(date, asOf);
-                return delivery.sendReport(report, caption(date, asOf)) ? Result.SENT : Result.NOT_SENT;
+                return delivery.sendReport(report, caption(report, date, asOf)) ? Result.SENT : Result.NOT_SENT;
             } catch (PremarketReportService.UnavailableException e) {
                 if (e.status() == 404) {
                     LOG.infof("Premarket report %s %s skipped: %s", date, when(asOf), e.getMessage());
@@ -114,12 +118,21 @@ public class PremarketTelegramJob {
         return Result.NOT_SENT;
     }
 
-    static String caption(LocalDate date, LocalTime asOf) {
-        return "Premarket report " + date + " · " + when(asOf) + "\n" + DISCLAIMER;
+    /** Before the open the time is the report's own (its last price), which depends on when the job ran. */
+    static String caption(PremarketReport report, LocalDate date, LocalTime asOf) {
+        LocalTime at = asOf;
+        String what = "zones updated to";
+        if (asOf == null) {
+            what = "premarket as of";
+            at = report.instruments().isEmpty() ? null : LocalTime.parse(report.instruments().get(0).referenceTime());
+        }
+        String time = at == null ? "" : " · " + what + " " + at + " New York ("
+                + date.atTime(at).atZone(Session.ZONE).withZoneSameInstant(CENTRAL).toLocalTime() + " CT)";
+        return "Premarket report " + date + time + "\n" + DISCLAIMER;
     }
 
     private static String when(LocalTime asOf) {
-        return asOf == null ? "as of 09:29 New York" : "zones updated to " + asOf + " New York";
+        return asOf == null ? "before the open" : "updated to " + asOf + " New York";
     }
 
     private boolean pause() {
