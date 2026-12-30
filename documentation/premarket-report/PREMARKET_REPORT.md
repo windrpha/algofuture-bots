@@ -209,8 +209,8 @@ variables as the signal bot's alerts; without them nothing is sent), on weekdays
   open, at 09:01:30 (08:01 CT) and 09:29:30 (08:29 CT). 09:01 is the earliest it can be built: the pre-New York data
   must reach 09:00 (the bar starting at 09:00 closes at 09:01). At 09:29:30 the last closed minute is 09:28, so the
   reference price is the 09:28 close. The caption gives that time in New York and Central time.
-- `premarket.telegram.update-cron` (default `45 0 10-16 ? * MON-FRI`): the report updated (`asOf`) to the minute the
-  job wakes up in: 10:00, 11:00 ... 16:00. The 45 s wait leaves the feed time to write the minute that just closed
+- `premarket.telegram.update-cron` (default `45 0 10,11,16 ? * MON-FRI`): the report updated (`asOf`) to the minute
+  the job wakes up in: 10:00 and 11:00 (09:00 and 10:00 CT), then the close at 16:00 (15:00 CT). The 45 s wait leaves the feed time to write the minute that just closed
   (it lands 0.5 s after the close at the median, 13 s at the 99th percentile, 31 s at most).
 
 Each can be overridden with `PREMARKET_TELEGRAM_REPORT_CRON` / `PREMARKET_TELEGRAM_UPDATE_CRON`; `off` disables it,
